@@ -20,7 +20,36 @@
 │ config/        env.js (valida .env), db.js (Pool de pg), uploads.js (carpetas)            │
 └─────────────────────────────────────────────────────────────────────────────┬─────────────┘
                                                                               ▼
-                                                   PostgreSQL 15+  (database/migrations)
+                                     PostgreSQL 15+ (17 en Docker, D13) · database/migrations
+```
+
+### Flujo de una petición: pagar un pedido (CU-08)
+
+El mismo recorrido vale para cualquier endpoint: cada capa habla solo con la de abajo, y la transacción la abre el servicio.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant UI as FormularioPago (frontend)
+    participant API as services/api.js
+    participant R as pedidos.routes + authenticate/authorize
+    participant C as pedidos.controller
+    participant S as pedidos.services.pagar
+    participant Repo as pedidos/productos/pagos.repository
+    participant DB as PostgreSQL
+
+    UI->>API: pagarPedido(id_pedido, datos)
+    API->>R: POST /api/pedidos/:id/pagos (Bearer JWT)
+    R->>R: valida el token y lee rol y estado en la base (G)
+    R->>C: req autenticado
+    C->>S: pagar(idUsuario, idPedido, datos)
+    S->>Repo: withTransaction(tx)
+    Repo->>DB: bloquea el pedido y sus productos (FOR UPDATE, ORDER BY id_producto)
+    S->>S: valida stock (E) y simula el pago (D)
+    Repo->>DB: INSERT pagos (solo 4 dígitos) · UPDATE existencias y estado
+    S-->>C: resultado (aprobado o rechazado) o AppError (404, 409)
+    C-->>API: 201 aprobado · 402 PAGO_RECHAZADO · 404 o 409 con message y code
+    API-->>UI: datos, o ApiError con status y code
 ```
 
 ## 2. Regla de dependencia (obligatoria)
@@ -95,15 +124,17 @@ grep -rn "middlewares" backend/src/services
 | Carpeta | Responsabilidad |
 |---------|-----------------|
 | `pages/` | Una pantalla por ruta. Orquesta componentes y llama a servicios o contextos. |
-| `components/` | Piezas visuales reutilizables. Reciben datos por props; no hacen `fetch`. |
-| `context/` | Estado global (`AuthContext`, `CarritoContext`, `ToastContext`). `App.jsx` monta los proveedores en este orden: Router → `ToastProvider` → `AuthProvider`. |
-| `hooks/` | Hooks propios (`useAuth`, …). |
+| `components/` | Piezas visuales reutilizables. Casi todas reciben datos por props. Dos componentes con una tarea completa llaman a un servicio (nunca a `fetch`): `GaleriaProducto` (`productos.service`, decisión M) y `FormularioPago` (`pedidos.service`, CU-08). |
+| `context/` | Estado global (`TemaContext`, `ToastContext`, `AuthContext`, `CarritoContext`). `App.jsx` monta los proveedores en este orden: Router → `TemaProvider` → `ToastProvider` → `AuthProvider` → `CarritoProvider`. |
+| `hooks/` | Hooks propios (`useAuth`, `useDebounce`, `usePedido`). |
 | `services/` | Único lugar que llama a la API. `api.js` agrega el token Bearer, lanza `ApiError` (`message`, `status`, `code`, `data`) y avisa al `AuthContext` cuando una petición con token recibe 401 o 403 `CUENTA_DESACTIVADA`. |
-| `utils/` | Funciones puras (`formatoCOP`, `urlImagen`, `localStorage`). |
-| `assets/` | Sistema de diseño "Noche": `tokens.css` (única fuente de colores, tipografía, espacios, radios y sombras, con un bloque por tema: oscuro y claro), `base.css` (base global y componentes `.btn`, `.campo`, `.input`, `.tarjeta`, `.etiqueta`, `.alerta`…) y un `.css` por vista con clases BEM propias (`barra-cliente`, `barra-admin`, `toast`, `tienda`, `auth`, `panel`, `usuarios`, `dialogo`). |
+| `utils/` | Funciones puras (`formato`, `fechas`, `validaciones`, `departamentos`, `storage`, `descarga`…). |
+| `assets/` | Sistema de diseño "Noche": `tokens.css` (única fuente de colores, tipografía, espacios, radios y sombras, con un bloque por tema: oscuro y claro), `base.css` (base global y componentes `.btn`, `.campo`, `.input`, `.tarjeta`, `.etiqueta`, `.alerta`…) y un `.css` por vista o componente con clases BEM propias (`barra-cliente`, `barra-admin`, `toast`, `tienda`, `detalle`, `checkout`, `pedidos`, `tablero`, `segmentado`…). |
 | `test/` | Pruebas con Vitest y Testing Library. |
 
 - Un componente **nunca** llama a `fetch` directamente: usa una función de `services/`.
+- Las páginas del panel `/admin` se cargan aparte (`React.lazy`, auditoría H-09) dentro de un `Suspense` de `AdminLayout`.
+- Los mensajes de fallo técnico salen de `services/api.js` (sin conexión, 5xx) y están escritos para la persona usuaria; las pantallas no muestran textos técnicos (RNF-10).
 - Las URLs del backend salen de `config/env.js` (`VITE_API_URL`); nunca se escriben a mano.
 - Las respuestas se leen como `respuesta.data`. Los errores llegan como `ApiError` y se manejan por su `code` (ver contratos), nunca comparando textos.
 - Las secciones privadas usan `components/ProtectedRoute.jsx` con roles: `/admin` solo `admin` y `/cuenta` solo `cliente`. Ocultar o proteger una pantalla no es seguridad: el backend valida el rol en cada petición.
@@ -114,9 +145,15 @@ grep -rn "middlewares" backend/src/services
 
 | Tema | Situación | Se resuelve en |
 |------|-----------|----------------|
-| Las imágenes de los productos de la semilla no existen en disco | Decisión L: el frontend muestra una imagen de reemplazo | Sprint 2 ([F2.2](../guias-prompts/GUIA_PROMPTS_FRONTEND.md#f22--catálogo-desde-la-api)) |
 | Versiones mayores nuevas de dependencias, sin vulnerabilidades: Vite 8, `@vitejs/plugin-react` 6, `@testing-library/jest-dom` 8 (frontend) y `dotenv` 18 (backend) | `npm audit` en 0; se actualizan cuando haga falta, cada una en su propio PR porque pueden traer cambios incompatibles | Sin sprint fijo |
-| Sin ejecutor automático de migraciones ni envío real de correos | Manual con `psql`; token por consola | Sprint 5 (despliegue) |
+| Sin ejecutor automático de migraciones ni envío real de correos | Manual con `psql`; token por consola (D8) | Sprint 5 (despliegue) |
+| Imágenes en `backend/uploads/` (H-10) | Se perderían en un hosting con disco efímero | Sprint 5 (despliegue) |
+| Reglas del React Compiler de `eslint-plugin-react-hooks` | Apagadas; marcarían 15 lugares (H-11) | Por decidir ([ROADMAP](../ROADMAP.md#pendientes)) |
+
+**Resuelto después del Sprint 1:**
+- Imágenes de la semilla que no existen en disco: imagen de reemplazo (decisión L, F2.2).
+- Bundle principal de 444 kB: las páginas del panel se cargan aparte (H-09).
+- Sin lint: ESLint 10 en los dos paquetes, con `--max-warnings 0`.
 
 **Resuelto en el Sprint 1:**
 - Dos navbars y dos estilos aislados (`.lab` y `.tienda`): una sola navbar (F1.1) y el sistema de diseño "Montaña Clara" (F2.1). Se eliminaron `lab.css`, `LabLayout` y los estilos sin uso del CRUD de equipos.

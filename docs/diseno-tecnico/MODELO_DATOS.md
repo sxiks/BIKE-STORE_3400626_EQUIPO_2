@@ -23,6 +23,7 @@ Diseñado y aprobado en el chat de modelado (fases A–D). [PostgreSQL](../GLOSA
    - Borrado lógico mediante `estado`.
 6. **Carrito = pedido en borrador** (D12). No hay tablas de carrito: el carrito es el pedido del cliente con `estado = 'carrito'`, y sus líneas son filas de `detalle_pedido`.
    - Uno por cliente: índice único parcial `uq_pedidos_carrito_usuario ON pedidos (id_usuario) WHERE estado = 'carrito'` (R2).
+   - Por eso la relación pedidos–productos es opcional en los dos lados: un carrito puede no tener líneas. Un pedido confirmado siempre tiene al menos una, porque confirmar un carrito vacío responde `CARRITO_VACIO`.
    - Un producto no se repite: `UNIQUE (id_pedido, id_producto)` de `detalle_pedido`; si se agrega de nuevo, se suman cantidades.
    - Mientras es carrito no tiene `numero_pedido`, `fecha_pedido` ni datos de envío (columnas que admiten NULL). El CHECK `ck_pedidos_confirmado` los exige en cualquier otro estado.
    - Vaciar o quitar líneas borra filas de `detalle_pedido`, nunca el pedido.
@@ -56,7 +57,7 @@ erDiagram
     usuarios ||--o{ tokens_recuperacion : "solicita"
     categorias ||--o{ productos : "clasifica"
     productos ||--o{ producto_imagenes : "tiene en su galeria (maximo 4)"
-    pedidos }o--|{ productos : "incluye"
+    pedidos }o--o{ productos : "incluye (un carrito puede estar vacio, un pedido confirmado no)"
     pedidos ||--o{ pagos : "se paga con"
 
     %% incluye -> atributos propios de la relacion: cantidad, precio_unitario (copia R3, se refresca al confirmar), created_at
@@ -135,7 +136,7 @@ erDiagram
 | `usuarios` | nombre, email, password, rol, estado, password_cambiada_en | PK `id_usuario`; único `lower(email)`. `password_cambiada_en` admite NULL (nunca restableció) |
 | `categorias` | nombre | PK `id_categoria`; único `lower(nombre)` |
 | `productos` | id_categoria, nombre, descripcion, precio, existencias, imagen, estado | FK → categorias; único `(id_categoria, lower(nombre))`. `imagen` es la portada |
-| `producto_imagenes` | id_producto, imagen, orden | FK → productos (`ON DELETE CASCADE`); índice `(id_producto, orden)`. Imágenes adicionales (máximo 4; el límite lo aplica el backend) |
+| `producto_imagenes` | id_producto, imagen, orden | FK → productos (`ON DELETE CASCADE`); índice `(id_producto, orden)`. Imágenes adicionales (máximo 4; el límite y el orden sin repetir los aplica el backend). Excepción a la convención 2: la migración 006 creó la PK como `SERIAL` con el nombre `id_imagen`; no se cambia porque las migraciones integradas no se editan (auditoría H2-10) |
 | `pedidos` | numero_pedido, id_usuario, estado, envio_*, fecha_pedido | FK → usuarios; único `numero_pedido`; único parcial `(id_usuario) WHERE estado='carrito'`; CHECK `ck_pedidos_confirmado` |
 | `detalle_pedido` | id_pedido, id_producto, cantidad, precio_unitario | FK → pedidos, productos; único `(id_pedido, id_producto)`. Guarda las líneas del carrito y las del pedido |
 | `pagos` | id_pedido, medio_pago, ultimos4, valor, estado | FK → pedidos; único parcial `(id_pedido) WHERE estado='aprobado'` |

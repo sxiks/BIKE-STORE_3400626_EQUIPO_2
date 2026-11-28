@@ -33,8 +33,9 @@ Una tarea del sprint siempre sigue este ciclo. Cada paso enlaza al documento que
 | Qué es una migración o cómo agregar una | [database/README](../database/README.md) |
 | Por qué algo funciona así (una decisión ya tomada) | [ROADMAP · decisiones](ROADMAP.md#decisiones) |
 | Cómo nombrar la rama o escribir el commit | [CONTRIBUTING](../CONTRIBUTING.md) |
-| Qué dice el requerimiento original de un CU | [requerimientos/](requerimientos/) |
-| Cómo probar el carrito heredado del proyecto de origen | [carrito/CHECKLIST_PRUEBAS](carrito/CHECKLIST_PRUEBAS.md) |
+| Qué dice el requerimiento original de un CU, RF o RNF | [requerimientos/](requerimientos/) |
+| Si un requisito está cumplido y dónde está su código y su prueba | [MATRIZ_TRAZABILIDAD](requerimientos/MATRIZ_TRAZABILIDAD.md) |
+| Cómo probar el carrito con los casos del instructor | [carrito/CHECKLIST_PRUEBAS](carrito/CHECKLIST_PRUEBAS.md) |
 | De dónde salió el proyecto (fusión inicial) | [historico/FUSION_FASE_0](historico/FUSION_FASE_0.md) |
 
 ## Estructura de `docs/`
@@ -47,6 +48,6 @@ Una tarea del sprint siempre sigue este ciclo. Cada paso enlaza al documento que
 | [ROADMAP.md](ROADMAP.md) | Sprints, tareas y decisiones |
 | [diseno-tecnico/](diseno-tecnico/) | [ARQUITECTURA](diseno-tecnico/ARQUITECTURA.md), [API_CONTRATOS](diseno-tecnico/API_CONTRATOS.md), [MODELO_DATOS](diseno-tecnico/MODELO_DATOS.md), [JUSTIFICACION_MODELO_DATOS](diseno-tecnico/JUSTIFICACION_MODELO_DATOS.md) |
 | [guias-prompts/](guias-prompts/) | [Prompts Frontend](guias-prompts/GUIA_PROMPTS_FRONTEND.md) y [Prompts Backend](guias-prompts/GUIA_PROMPTS_BACKEND.md) |
-| [requerimientos/](requerimientos/) | Casos de uso CU-01 a CU-22 (PDF) |
+| [requerimientos/](requerimientos/) | Casos de uso CU-01 a CU-22 (PDF), requisitos funcionales RF-01 a RF-31 y no funcionales RNF-01 a RNF-12 (Word) y la [matriz de trazabilidad](requerimientos/MATRIZ_TRAZABILIDAD.md) |
 | [carrito/](carrito/) | Checklist de pruebas del carrito de origen |
 | [historico/](historico/) | Documentos de fases cerradas |
