@@ -181,7 +181,7 @@ describe('Entradas inválidas responden 4xx, nunca 500 (H-05)', () => {
   ])('un password que es %s responde 400 en el login', async (_caso, password) => {
     const res = await login(ADMIN.email, password);
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe('Email y password son obligatorios');
+    expect(res.body.message).toBe('El correo y la contraseña son obligatorios');
   });
 });
 

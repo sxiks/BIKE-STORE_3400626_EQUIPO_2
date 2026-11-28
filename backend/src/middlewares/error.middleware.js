@@ -3,6 +3,8 @@
 const multer = require('multer');
 const AppError = require('../utils/AppError');
 
+const MSG_ERROR_INESPERADO = 'No pudimos completar la operación. Inténtalo de nuevo en unos minutos.';
+
 // Códigos SQLSTATE de PostgreSQL que pueden llegar si un servicio no los tradujo antes.
 const PG_ERRORES = {
   23505: { status: 409, message: 'El registro ya existe' },
@@ -41,8 +43,10 @@ function errorHandler(error, req, res, next) {
     return res.status(pg.status).json({ ok: false, message: pg.message });
   }
 
+  // El detalle queda solo en el registro del servidor; la persona recibe un texto que la invita a reintentar.
   console.error(`[${req.method} ${req.originalUrl}]`, error.message, error.stack);
-  res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  res.status(500).json({ ok: false, message: MSG_ERROR_INESPERADO });
 }
 
 module.exports = errorHandler;
+module.exports.MSG_ERROR_INESPERADO = MSG_ERROR_INESPERADO;

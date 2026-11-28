@@ -165,7 +165,7 @@ describe('POST /api/auth/login · CU-10', () => {
     const res = await request(app).post('/api/auth/login').send({ email: CLIENTE.email });
 
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe('Email y password son obligatorios');
+    expect(res.body.message).toBe('El correo y la contraseña son obligatorios');
   });
 
   it('responde 403 CUENTA_DESACTIVADA si la cuenta está inactiva (RF-29)', async () => {

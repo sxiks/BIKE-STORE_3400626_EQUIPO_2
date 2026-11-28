@@ -53,7 +53,7 @@ async function loginUser({ email, password } = {}) {
   const emailLimpio = v.normalizarEmail(email);
   // typeof: un password que no es texto (un objeto, un número) es un dato inválido, no un error interno (H-05).
   if (!emailLimpio || typeof password !== 'string' || !password) {
-    throw new AppError('Email y password son obligatorios', 400);
+    throw new AppError('El correo y la contraseña son obligatorios', 400);
   }
 
   const usuario = await usuariosRepository.findByEmail(emailLimpio);
