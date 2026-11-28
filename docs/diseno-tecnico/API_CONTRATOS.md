@@ -55,7 +55,7 @@
 | 409 | Conflicto: duplicado, sin stock, pedido ya pagado, sin cambios |
 | 413 | El cuerpo JSON supera 100 kB (o la imagen, 2 MB: esa responde 400, como siempre) |
 | 429 | Demasiados intentos de acceso: `DEMASIADOS_INTENTOS` |
-| 500 | Error interno |
+| 500 | Error inesperado. El mensaje es siempre "No pudimos completar la operación. Inténtalo de nuevo en unos minutos."; el detalle queda solo en el registro del servidor |
 
 Un número entero fuera de rango (ids, cantidades, existencias por encima de 2.147.483.647) responde `400`, nunca `500`.
 
