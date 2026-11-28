@@ -78,7 +78,7 @@ describe("Carga desde la API", () => {
     expect(listarProductos).toHaveBeenCalledTimes(2);
   });
 
-  it("una categoría sin productos lo explica", async () => {
+  it("una categoría sin productos lo explica, sugiere otra y permite volver a ver todos (CU-02 2.1)", async () => {
     listarProductos.mockImplementation(({ categoria } = {}) =>
       Promise.resolve({ ok: true, data: categoria ? [] : catalogoPublico() })
     );
@@ -87,7 +87,22 @@ describe("Carga desde la API", () => {
 
     fireEvent.click(categorias().getByRole("button", { name: CATEGORIAS[0].nombre }));
 
-    expect(await screen.findByText("No hay productos en esta categoría por ahora.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No hay productos en esta categoría por ahora. Prueba con otra categoría.")
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ver todos los productos" }));
+
+    await esperarCatalogo();
+    expect(tarjetas()).toHaveLength(catalogoPublico().length);
+    expect(screen.getByTestId("ubicacion")).toHaveTextContent("");
+  });
+
+  it("con el catálogo vacío lo informa sin hablar de categorías (CU-01 2.1)", async () => {
+    listarProductos.mockImplementation(() => Promise.resolve({ ok: true, data: [] }));
+    renderTienda();
+
+    expect(await screen.findByText("Por el momento el catálogo no tiene productos. Vuelve pronto.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ver todos los productos" })).not.toBeInTheDocument();
   });
 });
 

@@ -30,6 +30,12 @@ function esSesionInvalida(error) {
   return error.status === 401 || (error.status === 403 && error.code === 'CUENTA_DESACTIVADA');
 }
 
+// Textos para la persona usuaria cuando la API no da uno (CU, paso "fallo del sistema"): dicen qué pasó
+// y que puede reintentar, sin detalles técnicos.
+export const MSG_SIN_CONEXION = 'No pudimos conectar con la tienda. Revisa tu conexión e inténtalo de nuevo.';
+export const MSG_FALLO_SERVIDOR = 'No pudimos completar la operación. Inténtalo de nuevo en unos minutos.';
+export const MSG_FALLO_SOLICITUD = 'No pudimos completar la solicitud. Revisa los datos e inténtalo de nuevo.';
+
 // Hace la petición con el token y, si la API responde un error (JSON del contrato), lanza ApiError y
 // aplica el manejo global de sesión inválida. Devuelve la Response para que quien llama lea el cuerpo.
 async function pedir(endpoint, { manejarSesion = true, ...options } = {}) {
@@ -49,12 +55,14 @@ async function pedir(endpoint, { manejarSesion = true, ...options } = {}) {
   try {
     response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
   } catch {
-    throw new ApiError('No se pudo conectar con el servidor. Verifica que la API esté encendida.');
+    throw new ApiError(MSG_SIN_CONEXION);
   }
 
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    const error = new ApiError(data.message || 'Error en la solicitud', {
+    // Un 5xx nunca trae un texto útil para la persona (el backend no usa AppError con 5xx): siempre el genérico.
+    const mensaje = response.status >= 500 ? MSG_FALLO_SERVIDOR : data.message || MSG_FALLO_SOLICITUD;
+    const error = new ApiError(mensaje, {
       status: response.status,
       code: data.code ?? null,
       data: data.data ?? null

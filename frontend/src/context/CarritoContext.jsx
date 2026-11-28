@@ -9,6 +9,8 @@ import {
 } from "../services/carrito.service";
 
 export const MSG_MAX = "Este es el máximo de producto disponible en stock";
+// Confirmación al agregar (CU-03, paso 3).
+export const msgAgregado = (nombre) => `«${nombre}» se agregó al carrito.`;
 const CLAVE_STORAGE = "bikestore_carrito";
 const CLAVE_ANTIGUA = "tienda-palmira-carrito"; // carrito de los datos simulados (antes de F2.2)
 
@@ -245,9 +247,13 @@ export function CarritoProvider({ children }) {
     refrescar();
   }
 
-  function enviar(tarea, id) {
+  // `alConfirmar` se llama solo si la API aceptó el cambio.
+  function enviar(tarea, id, alConfirmar) {
     return enCola(tarea)
-      .then(({ data }) => setRemoto(desdeApi(data)))
+      .then(({ data }) => {
+        setRemoto(desdeApi(data));
+        alConfirmar?.();
+      })
       .catch((error) => manejarError(error, id));
   }
 
@@ -271,8 +277,9 @@ export function CarritoProvider({ children }) {
     const enCarrito = cantidadDe(id);
     const n = limitar(producto.existencias, enCarrito + cantidad) - enCarrito;
     if (n <= 0) return;
+    const confirmar = () => mostrar(msgAgregado(producto.nombre));
     if (esCliente) {
-      enviar(() => agregarAlCarrito(id, n), id);
+      enviar(() => agregarAlCarrito(id, n), id, confirmar);
       return;
     }
     const linea = aLinea(producto);
@@ -281,6 +288,7 @@ export function CarritoProvider({ children }) {
         ? prev.map((i) => (i.id === id ? { ...i, ...linea, cantidad: i.cantidad + n } : i))
         : [...prev, { ...linea, cantidad: n }]
     );
+    confirmar();
   };
 
   const cambiarCantidad = (id, n) => {

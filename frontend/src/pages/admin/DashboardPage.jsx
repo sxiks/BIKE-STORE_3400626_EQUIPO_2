@@ -103,7 +103,19 @@ export default function DashboardPage() {
       guardarArchivo(blob, archivo);
       mostrar(`Informe descargado: ${archivo}`);
     } catch (error) {
-      mostrar(error.message);
+      // Un 4xx (por ejemplo, un filtro inválido) muestra el mensaje de la API. Cualquier otro fallo (sin
+      // conexión, 5xx) es que no se pudo generar (CU-18 4.2): se invita a reintentar o a usar el otro formato.
+      const esDeLaSolicitud = error.status >= 400 && error.status < 500;
+      if (!esDeLaSolicitud) {
+        const actual = FORMATOS.find((f) => f.formato === formato);
+        const otro = FORMATOS.find((f) => f.formato !== formato);
+        mostrar(`No fue posible generar el informe en ${actual.texto}. Inténtalo de nuevo o descárgalo en ${otro.texto}.`, {
+          accion: { etiqueta: `Descargar en ${otro.texto}`, onClick: () => exportar(otro.formato) },
+          duracion: 8000
+        });
+      } else {
+        mostrar(error.message);
+      }
     } finally {
       setDescargando(null);
     }

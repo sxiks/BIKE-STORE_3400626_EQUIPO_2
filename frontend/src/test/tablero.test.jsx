@@ -292,6 +292,24 @@ describe("Exportar (CU-18)", () => {
     expect(clic).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Descargar informe en Excel" })).toBeEnabled();
   });
+
+  it("si no se pudo generar, invita a reintentar o a usar el otro formato (CU-18 4.2)", async () => {
+    descargarInforme
+      .mockRejectedValueOnce(errorApi("No pudimos completar la operación. Inténtalo de nuevo en unos minutos.", 500))
+      .mockResolvedValueOnce({ blob: new Blob(["x"]), nombre: "bike-store-informe-2026-11-27.pdf" });
+    await abrir();
+
+    fireEvent.click(screen.getByRole("button", { name: "Descargar informe en Excel" }));
+
+    expect(
+      await screen.findByText("No fue posible generar el informe en Excel. Inténtalo de nuevo o descárgalo en PDF.")
+    ).toBeInTheDocument();
+    expect(clic).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Descargar en PDF" }));
+
+    expect(await screen.findByText("Informe descargado: bike-store-informe-2026-11-27.pdf")).toBeInTheDocument();
+    expect(descargarInforme).toHaveBeenLastCalledWith("pdf", expect.any(Object));
+  });
 });
 
 function renderAppConAdmin() {

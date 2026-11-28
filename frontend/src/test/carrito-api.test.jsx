@@ -7,7 +7,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderApp, respuesta } from "./utils";
 import { ApiError } from "../services/api";
 import * as servicio from "../services/carrito.service";
-import { MSG_MAX } from "../context/CarritoContext";
+import { MSG_MAX, msgAgregado } from "../context/CarritoContext";
 import { carritoSimulado, conPocoStock, conStockMinimo } from "./fixtures/catalogo";
 
 vi.mock("../services/productos.service", async () => (await import("./fixtures/catalogo")).servicioSimulado());
@@ -87,6 +87,17 @@ describe("Cliente con sesión: el carrito vive en la API", () => {
     await waitFor(() => expect(servicio.agregarAlCarrito).toHaveBeenCalledWith(A.id_producto, 2));
     await waitFor(() => expect(contador()).toHaveAccessibleName("Abrir carrito (2 unidades)"));
     expect(sim.cantidades()).toEqual({ [A.id_producto]: 2 });
+    expect(await screen.findByText(msgAgregado(A.nombre))).toBeInTheDocument(); // CU-03 paso 3
+  });
+
+  it("si la API rechaza el agregado, no confirma: muestra el error (CU-03)", async () => {
+    await abrirTiendaComoCliente();
+    servicio.agregarAlCarrito.mockRejectedValueOnce(new ApiError("No pudimos completar la operación.", { status: 500 }));
+
+    agregarDesdeTienda(A, 1);
+
+    expect(await screen.findByText("No pudimos completar la operación.")).toBeInTheDocument();
+    expect(screen.queryByText(msgAgregado(A.nombre))).not.toBeInTheDocument();
   });
 
   it("pasarse del stock al agregar corrige al máximo, avisa y solo envía lo que cabe", async () => {
@@ -214,6 +225,7 @@ describe("Visitante: carrito en el navegador y login al comprar", () => {
     agregarDesdeTienda(A, 2);
 
     expect(contador()).toHaveAccessibleName("Abrir carrito (2 unidades)");
+    expect(screen.getByText(msgAgregado(A.nombre))).toBeInTheDocument();
     expect(servicio.agregarAlCarrito).not.toHaveBeenCalled();
     expect(JSON.parse(localStorage.getItem("bikestore_carrito"))).toEqual([expect.objectContaining({ id: A.id_producto, cantidad: 2 })]);
   });
