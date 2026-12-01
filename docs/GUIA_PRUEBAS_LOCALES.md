@@ -12,6 +12,7 @@
 | [2. Pago simulado](#2-pago-simulado-cu-08) | Ambos (checkout, Sprint 3) |
 | [3. Flujo de compra completo](#3-flujo-de-compra-completo-cliente) | Ambos (verificar la API de punta a punta) |
 | [4. Problemas frecuentes](#4-problemas-frecuentes) | Ambos |
+| [5. Navegadores de prueba (RNF-09)](#5-navegadores-de-prueba-rnf-09) | Ambos, antes de cada release |
 
 ---
 
@@ -157,6 +158,23 @@ Qué pasa en la base en cada paso (el carrito es un pedido en estado `carrito`, 
 | Las pruebas del backend fallan con *database "bike_store_test" does not exist* | No se creó la base de pruebas | Con Docker ya existe: revisa que `DB_PORT=5433` en `.env.test`. Sin Docker, créala una vez como indica [backend/README](../backend/README.md#pruebas-automatizadas) |
 | Después de actualizar `develop`, la sesión aparece cerrada | Desde F1.1 las claves de sesión son `bikestore_*`; las antiguas `labcrud_*` se borran | Esperado, ocurre una sola vez: vuelve a iniciar sesión |
 | Las tipografías se ven distintas a las del diseño | Sin internet no cargan Outfit y Nunito Sans (Google Fonts) | Se usa la fuente del sistema como respaldo; con internet se ven las del diseño |
+
+## 5. Navegadores de prueba (RNF-09)
+
+Los navegadores definidos para las pruebas son **Google Chrome, Microsoft Edge y Mozilla Firefox**, en su versión estable vigente, en computador (decisión S del [ROADMAP](ROADMAP.md#resueltas)). Antes de cada release, con la API y el frontend corriendo, recorre esta lista en los tres y anota la versión de cada uno en el PR de la release (`chrome://version`, `edge://version`, `about:support` en Firefox).
+
+| # | Qué probar | Resultado esperado |
+|---|---|---|
+| 1 | Abrir `http://localhost:5173`, filtrar por una categoría y ordenar por precio | El catálogo carga con imágenes y el filtro y el orden se aplican |
+| 2 | Abrir el detalle de un producto y agregarlo al carrito | Aparece el aviso "«producto» se agregó al carrito." y el contador sube |
+| 3 | Iniciar sesión como cliente, ir al checkout y pagar con una tarjeta que no termine en `0000` | "¡Pago aprobado!" y el detalle del pedido |
+| 4 | Pagar otro pedido con una tarjeta terminada en `0000` y reintentar | El rechazo se informa y el reintento funciona |
+| 5 | Cambiar entre tema oscuro y claro y recargar | El tema se conserva |
+| 6 | Como admin: crear un producto con imagen y reordenar su galería arrastrando | El producto se guarda y el orden se conserva al recargar |
+| 7 | Como admin: descargar el informe en Excel y en PDF | Los dos archivos se descargan y abren |
+| 8 | Reducir la ventana a 375 px de ancho (modo responsive de las herramientas de desarrollo, F12) | No aparece barra de desplazamiento horizontal y el menú del admin abre con un clic |
+
+Si un caso falla en un solo navegador, se registra como incidencia de compatibilidad con el nombre y la versión del navegador.
 
 ---
 

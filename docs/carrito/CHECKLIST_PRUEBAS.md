@@ -1,5 +1,7 @@
 # Checklist manual de casos de prueba – TIENDA PALMIRA
 
+> **Cómo se aplica a Bike Store:** esta lista la entregó el instructor para otro proyecto (la tienda Palmira), por eso nombra productos que no existen aquí (café, panela, arepa, chocolate). Los casos se conservan tal cual. Para probarlos en Bike Store se reemplaza cada producto por uno de la semilla con el stock que el caso necesita, como hacen las pruebas automáticas de `frontend/src/test/carrito.test.jsx`. En el punto en que este checklist y CU-05 2.2 difieren (qué pasa al pedir más unidades que el stock), manda el checklist: decisión P del [ROADMAP](../ROADMAP.md#resueltas).
+
 | # | Acción | Resultado esperado | ¿Pasó? (Sí/No) |
 |---|--------|--------------------|----------------|
 | 1 | Teclear `e`, `E`, `+`, `-`, `.` o `,` en cualquier campo de cantidad. | La tecla no escribe nada en el campo. | |
