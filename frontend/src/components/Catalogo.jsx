@@ -4,9 +4,11 @@ import ProductCard from "./ProductCard";
 //   productos: [Producto] ya filtrados por categoría y orden desde la API
 //   busqueda: texto de la barra; filtra por nombre los productos cargados (la API pública no busca por texto)
 //   titulo: encabezado de la sección
+//   filtrada: true si hay una categoría elegida (cambia el texto cuando no hay productos: CU-01 2.1, CU-02 2.1)
+//   onVerTodos: quita el filtro de categoría (botón del aviso de categoría vacía)
 const normalizar = (texto) => texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
-export default function Catalogo({ productos, busqueda = "", titulo = "Bicicletas y accesorios" }) {
+export default function Catalogo({ productos, busqueda = "", titulo = "Bicicletas y accesorios", filtrada = false, onVerTodos }) {
   const termino = normalizar(busqueda);
   const visibles = termino ? productos.filter((p) => normalizar(p.nombre).includes(termino)) : productos;
 
@@ -21,11 +23,20 @@ export default function Catalogo({ productos, busqueda = "", titulo = "Bicicleta
         </span>
       </div>
       {visibles.length === 0 ? (
-        <p className="catalogo__vacio tarjeta">
-          {termino
-            ? "Ningún producto coincide con tu búsqueda. Prueba con otra palabra."
-            : "No hay productos en esta categoría por ahora."}
-        </p>
+        <div className="catalogo__vacio tarjeta">
+          <p>
+            {termino
+              ? "Ningún producto coincide con tu búsqueda. Prueba con otra palabra."
+              : filtrada
+                ? "No hay productos en esta categoría por ahora. Prueba con otra categoría."
+                : "Por el momento el catálogo no tiene productos. Vuelve pronto."}
+          </p>
+          {!termino && filtrada && onVerTodos && (
+            <button type="button" className="btn btn--suave" onClick={onVerTodos}>
+              Ver todos los productos
+            </button>
+          )}
+        </div>
       ) : (
         <div className="catalogo__grid">
           {visibles.map((p) => (

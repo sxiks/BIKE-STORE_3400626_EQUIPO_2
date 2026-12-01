@@ -61,7 +61,13 @@ export default function CarritoPanel({ abierto, onCerrar }) {
             Cargando tu carrito…
           </p>
         ) : lineas.length === 0 ? (
-          <p className="carrito__vacio">Tu carrito está vacío.</p>
+          <div className="carrito__vacio">
+            <p>Tu carrito está vacío.</p>
+            {/* CU-04 2.1 y CU-06 2.1: invita a consultar el catálogo. */}
+            <Link to="/" className="btn btn--primario" onClick={onCerrar}>
+              Ver el catálogo
+            </Link>
+          </div>
         ) : (
           <>
             {noDisponibles > 0 && (
