@@ -110,12 +110,20 @@ describe('GET /api/dashboard/metricas (CU-17)', () => {
 
   it.each([
     ['fecha con formato inválido', 'desde=15-03-2026'],
+    ['un día que no existe (antes respondía 500)', 'desde=2026-02-30'],
+    ['29 de febrero en un año no bisiesto', 'hasta=2027-02-29'],
     ['"desde" posterior a "hasta"', 'desde=2026-03-16&hasta=2026-03-15'],
     ['categoría que no es un id', 'categoria=abc']
   ])('400 con %s', async (_caso, query) => {
     const res = await admin.get(`/api/dashboard/metricas?${query}`);
     expect(res.status).toBe(400);
     expect(res.body.ok).toBe(false);
+  });
+
+  it('acepta el 29 de febrero de un año bisiesto', async () => {
+    const res = await admin.get('/api/dashboard/metricas?desde=2028-02-29&hasta=2028-02-29');
+    expect(res.status).toBe(200);
+    expect(res.body.data.filtros).toMatchObject({ desde: '2028-02-29', hasta: '2028-02-29' });
   });
 });
 

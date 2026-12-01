@@ -103,6 +103,7 @@ describe('GET /api/pedidos/admin', () => {
     ['un estado que no existe', 'estado=enviado'],
     ['el estado carrito', 'estado=carrito'],
     ['una fecha inválida', 'desde=2026/03/01'],
+    ['un día que no existe', 'desde=2026-02-30'],
     ['"desde" posterior a "hasta"', 'desde=2026-03-02&hasta=2026-03-01'],
     ['q de más de 100 caracteres', `q=${'a'.repeat(101)}`]
   ])('400 con %s', async (_caso, query) => {
