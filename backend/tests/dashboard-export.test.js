@@ -171,6 +171,7 @@ describe('Errores de /api/dashboard/exportar', () => {
     ['sin formato', ''],
     ['con un formato no soportado', 'formato=csv'],
     ['con una fecha inválida', 'formato=pdf&desde=2026-13-01'],
+    ['con un día que no existe', 'formato=xlsx&hasta=2026-04-31'],
     ['con "desde" posterior a "hasta"', 'formato=xlsx&desde=2026-03-02&hasta=2026-03-01'],
     ['con una categoría que no es un id', 'formato=xlsx&categoria=abc'],
     ['con una categoría que no existe', 'formato=xlsx&categoria=999999']
