@@ -26,7 +26,7 @@ Criterio: el Laboratorio es la base (ya tiene backend en capas y autenticación)
 | `frontend/src/data/productos.js`, `utils/formato.js`, `test/*` | Carrito |
 | `frontend/src/assets/tienda.css` | Carrito (`styles.css`) |
 | `frontend/src/assets/lab.css` | Laboratorio (`styles.css`) |
-| [`docs/carrito/CHECKLIST_PRUEBAS.md`](../carrito/CHECKLIST_PRUEBAS.md) | Carrito |
+| [`docs/pruebas/CHECKLIST_CARRITO_INSTRUCTOR.md`](../pruebas/CHECKLIST_CARRITO_INSTRUCTOR.md) | Carrito |
 | `docs/requerimientos/*.pdf` | Casos de uso CU-01 a CU-22 |
 
 **No incluido:** las capturas `evidencias/*.png` del Carrito (eran binarios y no venían en el export). Si se quieren conservar, copiarlas a `docs/carrito/evidencias/`.

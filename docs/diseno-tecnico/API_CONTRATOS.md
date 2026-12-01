@@ -103,7 +103,7 @@ Request: `{ "email": "ana@correo.com", "password": "Segura123" }`
 ### `POST /auth/recuperar` · pública · CU-11
 Request: `{ "email": "ana@correo.com" }`
 - `200` → `{ "ok": true, "message": "Si el correo está registrado, se generó un enlace de recuperación" }`
-- Solo en desarrollo (`NODE_ENV=development` escrito en el `.env`, no supuesto, y `RESET_TOKEN_EN_RESPUESTA=true`), y si el correo existe: además `"data": { "token_desarrollo": "<64 hex>" }`. Con `NODE_ENV=production`, la API además se niega a arrancar si `JWT_SECRET` tiene menos de 32 caracteres o es el de los archivos de ejemplo. Uso: [sección 1 de GUIA_PRUEBAS_LOCALES](../GUIA_PRUEBAS_LOCALES.md#1-recuperación-de-contraseña-cu-11).
+- Solo en desarrollo (`NODE_ENV=development` escrito en el `.env`, no supuesto, y `RESET_TOKEN_EN_RESPUESTA=true`), y si el correo existe: además `"data": { "token_desarrollo": "<64 hex>" }`. Con `NODE_ENV=production`, la API además se niega a arrancar si `JWT_SECRET` tiene menos de 32 caracteres o es el de los archivos de ejemplo. Uso: [sección 1 de GUIA_PRUEBAS_LOCALES](../pruebas/GUIA_PRUEBAS_LOCALES.md#1-recuperación-de-contraseña-cu-11).
 - `400` correo con formato inválido · `429` `DEMASIADOS_INTENTOS`
 
 ### `POST /auth/restablecer` · pública · CU-11

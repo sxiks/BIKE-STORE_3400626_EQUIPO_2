@@ -19,6 +19,8 @@
 
 ## Cómo probarlo
 
+<!-- Casos de docs/pruebas/ que corriste, por ejemplo: FN-05 a FN-07, BN-30 a BN-40. -->
+
 1.
 2.
 

@@ -4,7 +4,7 @@
 > **Cuándo usarla:** al montar el entorno por primera vez, al cambiar de PC o si necesitas empezar de cero.
 > ← Volver al [índice de la documentación](README.md) · Términos desconocidos: [GLOSARIO](GLOSARIO.md)
 
-Cuando el proyecto ya esté corriendo, la [guía de pruebas locales](GUIA_PRUEBAS_LOCALES.md) explica cómo probar los flujos que todavía no tienen pantalla: recuperación de contraseña, pago simulado y compra completa.
+Cuando el proyecto ya esté corriendo, la [guía de pruebas](pruebas/README.md) explica qué probar después de cada cambio, y la [guía de pruebas locales](pruebas/GUIA_PRUEBAS_LOCALES.md), cómo probar por API la recuperación de contraseña, el pago simulado y la compra completa.
 
 ## Quién hace cada paso
 
@@ -288,7 +288,7 @@ npm run dev
 |---|---|---|---|
 | La API responde | `curl -s http://localhost:3000/api/health` | `Invoke-RestMethod http://localhost:3000/api/health` | `ok: true` |
 | El catálogo tiene datos | `curl -s http://localhost:3000/api/productos` | `Invoke-RestMethod http://localhost:3000/api/productos` | 9 productos activos |
-| El login funciona | Abre `http://localhost:5173/login` | igual | Con el admin, redirige a la tienda |
+| El login funciona | Abre `http://localhost:5173/login` | igual | Con el admin, lleva al panel `/admin` |
 | Las pruebas del frontend pasan | `npm test` en `frontend/` | igual | 321 pruebas en verde |
 | Las pruebas del backend pasan (Dev Backend) | Una sola vez: crear `.env.test` como indica [backend/README](../backend/README.md#pruebas-automatizadas) (con Docker, `bike_store_test` ya existe). Luego, en `backend/`: `npm run test:db` y `npm test` | igual | `Listo: 10 productos…` y 289 pruebas en verde |
 
@@ -301,7 +301,7 @@ npm run dev
 
 ---
 
-**¿Algo falló?** Revisa los [problemas frecuentes en la guía de pruebas locales](GUIA_PRUEBAS_LOCALES.md#4-problemas-frecuentes).
+**¿Algo falló?** Revisa los [problemas frecuentes en la guía de pruebas locales](pruebas/GUIA_PRUEBAS_LOCALES.md#4-problemas-frecuentes).
 
 **Siguiente paso:** con todo corriendo, toma tu tarea del sprint en el [ROADMAP](ROADMAP.md) y trabájala con tu guía de prompts ([backend](guias-prompts/GUIA_PROMPTS_BACKEND.md) o [frontend](guias-prompts/GUIA_PROMPTS_FRONTEND.md)), siguiendo el flujo de [CONTRIBUTING](../CONTRIBUTING.md).
 

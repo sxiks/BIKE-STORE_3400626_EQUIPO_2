@@ -75,7 +75,7 @@ module.exports = {
   stockBajoUmbral: entero('STOCK_BAJO_UMBRAL', 5, 0),
   resetToken: {
     minutos: entero('RESET_TOKEN_MINUTOS', 30),
-    // Solo tiene efecto con NODE_ENV=development ESCRITO en el .env (ver docs/GUIA_PRUEBAS_LOCALES.md, sección 1)
+    // Solo tiene efecto con NODE_ENV=development ESCRITO en el .env (ver docs/pruebas/GUIA_PRUEBAS_LOCALES.md, sección 1)
     enRespuesta: nodeEnvExplicito === 'development' && process.env.RESET_TOKEN_EN_RESPUESTA === 'true'
   }
 };
