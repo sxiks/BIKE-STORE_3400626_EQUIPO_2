@@ -14,12 +14,11 @@
 
 | Entidad | Por qué existe como entidad propia |
 |---|---|
-| **Usuario** | Es el actor del sistema: inicia sesión, compra, administra (CU-09, CU-10, CU-19 a CU-22). Clientes y administradores comparten los mismos datos; solo cambia el `rol`, por eso no hay dos entidades. |
+| **Usuario** | Es el actor del sistema: inicia sesión, compra, administra (CU-09, CU-10, CU-19 a CU-22). Clientes y administradores comparten los mismos datos; solo cambia el `rol`, por eso no hay dos entidades. También guarda el token de recuperación de contraseña vigente (sección 1.7). |
 | **Categoria** | Los productos se filtran por categoría (CU-02) y el tablero también (CU-17). Si la categoría fuera un texto dentro de Producto, se repetiría y un error de escritura crearía "categorías fantasma". Separarla cumple la 3FN. |
 | **Producto** | Es lo que se vende: tiene precio, existencias, imagen y estado propios (CU-01, CU-12 a CU-15). |
 | **Pedido** | Es la compra del cliente, desde que la prepara hasta que la paga. Mientras la prepara es su **carrito** (estado `carrito`, CU-03 a CU-06), que se conserva entre visitas. Al confirmarla recibe número único, fecha de pedido y dirección de envío (CU-07, CU-08). Debe existir aunque luego cambien los productos o los precios. |
 | **Pago** | Un pedido puede tener varios intentos de pago (uno rechazado y luego uno aprobado). Si el pago fuera atributo del pedido, se perderían los intentos fallidos. |
-| **TokenRecuperacion** | La recuperación de contraseña (CU-11) necesita guardar cada token con su vencimiento y si ya se usó. Un usuario puede pedir varios a lo largo del tiempo. |
 
 **Entidades asociativas** (rombo dentro de rectángulo):
 
@@ -32,7 +31,6 @@
 | Relación | Cardinalidad | Justificación |
 |---|---|---|
 | Usuario **realiza** Pedido | 1:N | Un cliente hace muchos pedidos; cada pedido es de un solo cliente. **Como mucho uno** de sus pedidos está en estado `carrito` a la vez (se garantiza en el MR con un índice único parcial). Los administradores no usan carrito. |
-| Usuario **solicita** TokenRecuperacion | 1:N | Un usuario puede pedir varios tokens en el tiempo; cada token pertenece a un usuario. |
 | Categoria **clasifica** Producto | 1:N | Una categoría agrupa muchos productos; cada producto está en una sola categoría (así lo exige el filtro de CU-02). |
 | Pedido **se paga con** Pago | 1:N | Permite reintentar tras un rechazo. La regla "máximo un pago aprobado por pedido" se garantiza en el MR con un índice parcial. |
 | Pedido – Producto (DetallePedido) | N:M | Resuelta con la asociativa. Un pedido confirmado debe tener al menos un producto (se valida al confirmar: `CARRITO_VACIO`); un carrito puede estar vacío. |
@@ -68,6 +66,13 @@ Se dibujan con elipse punteada porque **se muestran pero se calculan**.
 - **Se modela con un estado más:** `estado_pedido` incluye `carrito`. Las reglas que antes daban las tablas propias se conservan con restricciones sobre `pedidos`: un carrito por cliente (índice único parcial), un producto por línea (`UNIQUE (id_pedido, id_producto)`) y datos completos al confirmar (CHECK).
 - **Antes:** existían `carritos` (1:1 con usuario) y la asociativa `carrito_items`. La migración `005_carrito_como_pedido.sql` convirtió sus datos en pedidos `carrito` y las eliminó.
 
+### 1.7 Por qué el token de recuperación es un atributo de Usuario y no una entidad (decisión T)
+
+- **La regla permite un solo token vigente por usuario:** pedir uno nuevo anula el anterior (CU-11). Con eso, el token depende de cada usuario de forma 1:1; guardarlo en Usuario sigue cumpliendo la 3FN, porque sus datos dependen solo de la clave del usuario.
+- **La entidad aparte solo acumulaba historia que nadie usa:** cada solicitud agregaba una fila que, usada o vencida, quedaba para siempre. Ningún RF ni CU pide el historial de solicitudes, y el límite de intentos de recuperación no lo consulta (vive en la memoria de la API).
+- **Se modela con dos atributos simples y opcionales:** `token_recuperacion_hash` (el SHA-256 del token, nunca el token) y `token_recuperacion_expira_en`. Los dos son `NULL` cuando no hay una recuperación en curso. "Un solo uso" ya no necesita `usado_en`: al restablecer, los dos vuelven a `NULL`.
+- **Antes:** existía la entidad TokenRecuperacion (1:N con Usuario). La migración `008_token_recuperacion_en_usuarios.sql` copió el token vigente de cada usuario a sus columnas nuevas y eliminó la tabla `tokens_recuperacion`.
+
 ---
 
 ## 2. Modelo Relacional (MR)
@@ -76,8 +81,8 @@ Se dibujan con elipse punteada porque **se muestran pero se calculan**.
 
 | Regla aplicada | Resultado |
 |---|---|
-| Cada entidad pasa a una tabla, con nombre en snake_case y plural | `usuarios`, `categorias`, `productos`, `pedidos`, `pagos`, `tokens_recuperacion` |
-| En una relación 1:N, la PK del lado "1" pasa como FK al lado "N" | `productos.id_categoria`, `pedidos.id_usuario`, `pagos.id_pedido`, `tokens_recuperacion.id_usuario` |
+| Cada entidad pasa a una tabla, con nombre en snake_case y plural | `usuarios`, `categorias`, `productos`, `pedidos`, `pagos` |
+| En una relación 1:N, la PK del lado "1" pasa como FK al lado "N" | `productos.id_categoria`, `pedidos.id_usuario`, `pagos.id_pedido` |
 | Una restricción que depende del estado se resuelve con un índice único parcial | `pedidos (id_usuario) WHERE estado = 'carrito'`: un solo carrito por cliente |
 | Cada N:M pasa a una tabla asociativa con las dos FK | `detalle_pedido` |
 | Cada atributo compuesto se descompone en columnas simples | `pedidos.envio_*` (5 columnas) |
@@ -163,7 +168,8 @@ PostgreSQL **no** crea índices automáticamente para las FK. Se crearon los que
 | `pedidos (id_usuario) WHERE estado = 'carrito'` (único parcial) | Encontrar el carrito del cliente y garantizar que sea uno solo (R2) |
 | `pedidos (id_usuario)` | "Mis pedidos" |
 | `detalle_pedido (id_producto)` | Productos más vendidos, filtro por categoría del tablero y alerta de productos inactivos dentro de carritos |
-| `pagos (id_pedido)` · `tokens_recuperacion (id_usuario)` | Búsquedas por la FK |
+| `pagos (id_pedido)` | Búsquedas por la FK |
+| `usuarios (token_recuperacion_hash)` (único parcial, solo si no es NULL) | Encontrar al usuario por su token al restablecer la contraseña |
 
 Los **filtros** no se dibujan en el MER ni en el ER porque no son datos sino consultas (`WHERE`, `ORDER BY`). Se reflejan en el modelo a través de los atributos que filtran y de estos índices.
 
@@ -187,7 +193,8 @@ Los **filtros** no se dibujan en el MER ni en el ER porque no son datos sino con
 **Las únicas columnas que admiten NULL, y por qué:**
 
 - `productos.descripcion`: es opcional. Un producto puede publicarse solo con nombre, precio e imagen.
-- `tokens_recuperacion.usado_en`: `NULL` **significa** "todavía no se ha usado". Es información, no un dato faltante.
+- `usuarios.password_cambiada_en`: `NULL` **significa** "nunca restableció la contraseña" (migración 007).
+- `usuarios.token_recuperacion_hash` y `usuarios.token_recuperacion_expira_en`: `NULL` **significa** "no hay una recuperación de contraseña en curso". Es información, no un dato faltante.
 - `pedidos.numero_pedido`, `pedidos.fecha_pedido` y `pedidos.envio_*` (las 5 columnas): un carrito todavía no tiene número, fecha de pedido ni dirección. **Son obligatorias en cuanto el pedido sale del estado `carrito`**: lo exige el CHECK `ck_pedidos_confirmado` (3.2), y el trigger asigna el número y la fecha.
 
 ### 3.2 `CHECK`: reglas de negocio en la base
@@ -200,7 +207,7 @@ Los **filtros** no se dibujan en el MER ni en el ER porque no son datos sino con
 | `CHECK (precio_unitario > 0)` | `detalle_pedido` | Coherente con el precio del producto. |
 | `CHECK (valor > 0)` | `pagos` | Un pago de 0 o negativo no es un pago. |
 | `CHECK (ultimos4 ~ '^[0-9]{4}$')` | `pagos` | Exactamente 4 dígitos. Por seguridad nunca se guarda el número completo de la tarjeta o la cuenta (R5). |
-| `CHECK (expira_en > created_at)` | `tokens_recuperacion` | Un token no puede nacer vencido. |
+| `ck_usuarios_token_recuperacion`: `(token_recuperacion_hash IS NULL) = (token_recuperacion_expira_en IS NULL)` | `usuarios` | Un token siempre tiene vencimiento, y un vencimiento sin token no tiene sentido: los dos tienen valor o los dos son `NULL`. |
 | `ck_pedidos_confirmado`: `estado = 'carrito' OR (numero_pedido, fecha_pedido y los 5 envio_* NOT NULL)` | `pedidos` | Un carrito puede estar incompleto; un pedido confirmado, nunca. Es la versión condicional del `NOT NULL`. |
 
 **Por qué en la base y no solo en el backend:** el backend valida primero, para dar mensajes claros, pero la base es la que **garantiza** la regla ante cualquier error del código o inserción manual.
@@ -215,7 +222,7 @@ Los **filtros** no se dibujan en el MER ni en el ER porque no son datos sino con
 | `UNIQUE (id_usuario) WHERE estado = 'carrito'` en pedidos | **Índice parcial: un carrito por cliente** (R2). Un cliente puede tener muchos pedidos confirmados, pero solo uno en estado `carrito`. |
 | `UNIQUE (id_pedido, id_producto)` en detalle_pedido | Un producto aparece una sola vez por carrito o por pedido; si se agrega de nuevo, se suman cantidades (R2). |
 | `UNIQUE (numero_pedido)` en pedidos | El código del pedido identifica una sola compra. Admite varios `NULL` (los carritos todavía no tienen número). |
-| `UNIQUE (token_hash)` en tokens_recuperacion | Cada token es irrepetible, y el índice permite buscarlo rápido al restablecer. |
+| `UNIQUE (token_recuperacion_hash) WHERE token_recuperacion_hash IS NOT NULL` en usuarios | **Índice parcial:** cada token es irrepetible y se encuentra rápido al restablecer. Los usuarios sin recuperación en curso (`NULL`) no cuentan. |
 | `UNIQUE (id_pedido) WHERE estado = 'aprobado'` en pagos | **Índice parcial:** un pedido puede tener varios pagos rechazados, pero **solo uno aprobado**. Impide cobrar dos veces. |
 
 > En el diccionario, el `UNIQUE` compuesto de `detalle_pedido` aparece en la fila de `created_at`. Son restricciones **de tabla** (abarcan dos columnas), no de esa columna. Si te preguntan, explícalo así.
@@ -234,12 +241,11 @@ Los **filtros** no se dibujan en el MER ni en el ER porque no son datos sino con
 | `detalle_pedido.id_pedido → pedidos` | **RESTRICT** | El detalle es la prueba de qué se vendió. Los pedidos no se borran: vaciar un carrito o quitarle un producto borra filas de `detalle_pedido`, no el pedido. |
 | `detalle_pedido.id_producto → productos` | **RESTRICT** | Borrar un producto vendido dejaría pedidos con líneas vacías y dañaría los reportes de más vendidos. Además, los productos nunca se borran sino que se **inactivan** (CU-14), y el carrito avisa que ya no está disponible (D4). |
 | `pagos.id_pedido → pedidos` | **RESTRICT** | Los pagos son registros financieros; nunca deben desaparecer en cadena. |
-| `tokens_recuperacion.id_usuario → usuarios` | **CASCADE** | Un token sin usuario no tiene uso, y no es información histórica que convenga conservar. |
 
 **Consecuencia del diseño (útil para sustentar):**
 - La combinación de `RESTRICT` en la historia con el **borrado lógico** (`estado`) en usuarios y productos hace que **ninguna venta pueda perder sus datos**.
 - Un usuario con pedidos no se puede borrar físicamente: se desactiva.
-- Un usuario sin pedidos (ni carrito) sí se puede borrar, y sus tokens se van con él por `CASCADE`.
+- Un usuario sin pedidos (ni carrito) sí se puede borrar; su token de recuperación, si lo tiene, se va con su fila.
 
 ### 3.5 Tipos de dato elegidos
 
@@ -251,7 +257,7 @@ Los **filtros** no se dibujan en el MER ni en el ER porque no son datos sino con
 | `TEXT` | `descripcion` | Texto libre de longitud variable. |
 | `VARCHAR(255)` | `imagen` | Solo el **nombre del archivo**. La imagen vive en disco: guardarla en la base la haría pesada y lenta. |
 | `CHAR(4)` | `ultimos4` | Longitud fija y exacta. |
-| `CHAR(64)` | `token_hash` | Un SHA-256 en hexadecimal siempre mide 64 caracteres. Se usa SHA-256 y no bcrypt porque el token se **busca** por su hash, y bcrypt genera un hash distinto cada vez. |
+| `CHAR(64)` | `usuarios.token_recuperacion_hash` | Un SHA-256 en hexadecimal siempre mide 64 caracteres. Se usa SHA-256 y no bcrypt porque el token se **busca** por su hash, y bcrypt genera un hash distinto cada vez. |
 | `VARCHAR(255)` | `password` | Hash bcrypt (60 caracteres), con margen por si se cambia de algoritmo. Nunca se guarda la contraseña en texto. |
 
 ---
@@ -263,3 +269,5 @@ Inconsistencias entre los entregables visuales (fuera del repositorio) y el DDL:
 1. **ER (`BikeStore_MER-ER.pdf`), tabla `productos`:** dice `existencia`, pero la columna real es `existencias`.
 2. **Diccionario:** el `UNIQUE` compuesto (`id_pedido, id_producto`) aparece en la fila de `created_at`. Conviene moverlo a una nota de "restricciones de tabla" debajo de la tabla.
 3. **MER, ER y diccionario (decisión D12):** hay que quitar la entidad Carrito, la asociativa CarritoItem y las tablas `carritos` y `carrito_items`; en Pedido, agregar el estado `carrito` y `fecha_pedido`, y marcar como opcionales (solo mientras es carrito) `numero_pedido` y los 5 `envio_*`.
+4. **MER, ER y diccionario (decisión T):** hay que quitar la entidad TokenRecuperacion, la relación "solicita" y la tabla `tokens_recuperacion` (con su `UNIQUE (token_hash)`, su `CHECK` y su FK `CASCADE`). En Usuario, agregar los atributos opcionales `token_recuperacion_hash` (`CHAR(64)`, único parcial) y `token_recuperacion_expira_en` (`TIMESTAMPTZ`), con el CHECK `ck_usuarios_token_recuperacion`.
+5. **MER, ER y diccionario (auditoría H-04):** a Usuario le falta `password_cambiada_en` (`TIMESTAMPTZ`, admite NULL), que agregó la migración 007.

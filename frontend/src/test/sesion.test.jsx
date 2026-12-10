@@ -2,7 +2,7 @@
 // La API se simula con un fetch falso: estas pruebas no necesitan el backend encendido.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { api, ApiError } from "../services/api";
+import { api, ApiError, MSG_FALLO_SERVIDOR, MSG_FALLO_SOLICITUD, MSG_SIN_CONEXION } from "../services/api";
 import { esperarTienda, renderApp, respuesta } from "./utils";
 
 // La tienda pide el catálogo a la API: se simula para que estas pruebas solo vean las llamadas de sesión.
@@ -196,6 +196,24 @@ describe("Manejo global de sesión inválida (services/api.js)", () => {
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(0);
-    expect(error.message).toMatch(/no se pudo conectar con el servidor/i);
+    expect(error.message).toBe(MSG_SIN_CONEXION);
+    expect(error.message).toMatch(/inténtalo de nuevo/i);
+  });
+
+  // H2-02: un 5xx nunca muestra el texto técnico del servidor; invita a reintentar.
+  it("un error 5xx usa el mensaje genérico aunque el servidor mande otro texto", async () => {
+    fetchMock.mockImplementation(() => respuesta(500, { ok: false, message: "Error interno del servidor" }));
+
+    const error = await api("/carrito").catch((e) => e);
+
+    expect(error).toMatchObject({ status: 500, message: MSG_FALLO_SERVIDOR });
+  });
+
+  it("un 4xx sin mensaje en el cuerpo usa el texto genérico de solicitud", async () => {
+    fetchMock.mockImplementation(() => respuesta(404, {}));
+
+    const error = await api("/productos/99").catch((e) => e);
+
+    expect(error).toMatchObject({ status: 404, message: MSG_FALLO_SOLICITUD });
   });
 });

@@ -156,3 +156,23 @@ describe("Tienda · casos de prueba del carrito (instructor)", () => {
     expect(screen.getByTestId("contador-carrito")).toHaveTextContent("6");
   });
 });
+
+// Fuera de la lista del instructor: mensajes de los CU del carrito.
+describe("Tienda · mensajes del carrito (CU-03, CU-04)", () => {
+  it("agregar confirma con un aviso que nombra el producto (CU-03 paso 3)", () => {
+    agregar(A, 1);
+    expect(screen.getByText(`«${A.nombre}» se agregó al carrito.`)).toBeInTheDocument();
+  });
+
+  it("el carrito vacío invita a ver el catálogo y el enlace cierra el panel (CU-04 2.1)", () => {
+    abrirCarrito();
+    const panel = within(screen.getByRole("dialog", { name: "Tu carrito" }));
+
+    expect(panel.getByText("Tu carrito está vacío.")).toBeInTheDocument();
+    const enlace = panel.getByRole("link", { name: "Ver el catálogo" });
+    expect(enlace).toHaveAttribute("href", "/");
+    fireEvent.click(enlace);
+
+    expect(screen.queryByRole("dialog", { name: "Tu carrito" })).not.toBeInTheDocument();
+  });
+});

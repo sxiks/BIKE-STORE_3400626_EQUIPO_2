@@ -140,7 +140,7 @@ ESPECIFICACIONES:
 - Enlace "¿Olvidaste tu contraseña?" en LoginPage.
 - RegisterPage: validar en el formulario el formato del correo y las reglas de contraseña D7 (mínimo 8 caracteres, con mayúscula, minúscula y número), con mensajes junto a cada campo; manejar 409 (correo ya registrado).
 - Botones deshabilitados mientras se envía; mensajes con ToastContext.
-- Referencia del flujo: sección 1 de docs/GUIA_PRUEBAS_LOCALES.md. Contratos: POST /auth/register, /auth/recuperar y /auth/restablecer (adjuntos).
+- Referencia del flujo: sección 1 de docs/pruebas/GUIA_PRUEBAS_LOCALES.md. Contratos: POST /auth/register, /auth/recuperar y /auth/restablecer (adjuntos).
 
 ARCHIVOS PROBABLES: pages/RecuperarPage.jsx, pages/RestablecerPage.jsx, pages/RegisterPage.jsx, pages/LoginPage.jsx, services/auth.service.js, utils/ (validaciones), App.jsx, test/.
 
@@ -343,7 +343,7 @@ ESPECIFICACIONES:
 
 ARCHIVOS PROBABLES: pages/cuenta/PedidosPage.jsx, pages/cuenta/PedidoDetallePage.jsx, services/pedidos.service.js, components/, App.jsx, test/.
 
-CRITERIOS DE ACEPTACIÓN: con pedidos creados desde la API (sección 3 de docs/GUIA_PRUEBAS_LOCALES.md), el listado y el detalle se ven correctos; npm test y npm run build pasan.
+CRITERIOS DE ACEPTACIÓN: con pedidos creados desde la API (sección 3 de docs/pruebas/GUIA_PRUEBAS_LOCALES.md), el listado y el detalle se ven correctos; npm test y npm run build pasan.
 
 FUERA DE ALCANCE: crear pedidos o pagar (F3.3).
 
@@ -371,7 +371,7 @@ ESPECIFICACIONES:
   · 409 SIN_STOCK → mostrar data.items y volver al carrito (no se cobró nada).
   · 409 PEDIDO_YA_PAGADO → ir al detalle.
 - El número de tarjeta o cuenta nunca se guarda en el estado global, ni en localStorage, ni en la consola. Validar la longitud en el formulario (tarjetas 13–19 dígitos, cuenta 6–20) y mostrarlo enmascarado al confirmar.
-- Para probar: un número terminado en 0000 simula el rechazo (sección 2 de docs/GUIA_PRUEBAS_LOCALES.md).
+- Para probar: un número terminado en 0000 simula el rechazo (sección 2 de docs/pruebas/GUIA_PRUEBAS_LOCALES.md).
 - Contratos: sección "Pedidos y pago · cliente" de API_CONTRATOS.md (adjunto).
 
 ARCHIVOS PROBABLES: pages/cuenta/CheckoutPage.jsx, components/ (pasos, formularios), services/pedidos.service.js, context/CarritoContext.jsx (refrescar tras confirmar), test/.

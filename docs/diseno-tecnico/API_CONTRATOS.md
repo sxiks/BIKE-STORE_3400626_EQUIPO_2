@@ -55,7 +55,7 @@
 | 409 | Conflicto: duplicado, sin stock, pedido ya pagado, sin cambios |
 | 413 | El cuerpo JSON supera 100 kB (o la imagen, 2 MB: esa responde 400, como siempre) |
 | 429 | Demasiados intentos de acceso: `DEMASIADOS_INTENTOS` |
-| 500 | Error interno |
+| 500 | Error inesperado. El mensaje es siempre "No pudimos completar la operación. Inténtalo de nuevo en unos minutos."; el detalle queda solo en el registro del servidor |
 
 Un número entero fuera de rango (ids, cantidades, existencias por encima de 2.147.483.647) responde `400`, nunca `500`.
 
@@ -103,7 +103,7 @@ Request: `{ "email": "ana@correo.com", "password": "Segura123" }`
 ### `POST /auth/recuperar` · pública · CU-11
 Request: `{ "email": "ana@correo.com" }`
 - `200` → `{ "ok": true, "message": "Si el correo está registrado, se generó un enlace de recuperación" }`
-- Solo en desarrollo (`NODE_ENV=development` escrito en el `.env`, no supuesto, y `RESET_TOKEN_EN_RESPUESTA=true`), y si el correo existe: además `"data": { "token_desarrollo": "<64 hex>" }`. Con `NODE_ENV=production`, la API además se niega a arrancar si `JWT_SECRET` tiene menos de 32 caracteres o es el de los archivos de ejemplo. Uso: [sección 1 de GUIA_PRUEBAS_LOCALES](../GUIA_PRUEBAS_LOCALES.md#1-recuperación-de-contraseña-cu-11).
+- Solo en desarrollo (`NODE_ENV=development` escrito en el `.env`, no supuesto, y `RESET_TOKEN_EN_RESPUESTA=true`), y si el correo existe: además `"data": { "token_desarrollo": "<64 hex>" }`. Con `NODE_ENV=production`, la API además se niega a arrancar si `JWT_SECRET` tiene menos de 32 caracteres o es el de los archivos de ejemplo. Uso: [sección 1 de GUIA_PRUEBAS_LOCALES](../pruebas/GUIA_PRUEBAS_LOCALES.md#1-recuperación-de-contraseña-cu-11).
 - `400` correo con formato inválido · `429` `DEMASIADOS_INTENTOS`
 
 ### `POST /auth/restablecer` · pública · CU-11

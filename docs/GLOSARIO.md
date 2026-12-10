@@ -71,14 +71,14 @@ Los términos están agrupados por tema. Cada uno tiene un enlace propio, para q
 - <a name="bcrypt"></a>**bcrypt:** algoritmo para guardar contraseñas como un hash irreversible. Nunca se guarda la contraseña real.
 - <a name="hash"></a>**Hash:** resultado de pasar un texto por una función que no se puede revertir. Sirve para comparar sin guardar el original.
 - <a name="sha256"></a>**SHA-256:** función de hash que se usa para guardar los tokens de recuperación de contraseña.
-- <a name="token-recuperacion"></a>**Token de recuperación:** código de un solo uso que vence en 30 minutos y permite fijar una contraseña nueva. Ver la [guía de pruebas locales](GUIA_PRUEBAS_LOCALES.md#1-recuperación-de-contraseña-cu-11).
+- <a name="token-recuperacion"></a>**Token de recuperación:** código de un solo uso que vence en 30 minutos y permite fijar una contraseña nueva. Ver la [guía de pruebas locales](pruebas/GUIA_PRUEBAS_LOCALES.md#1-recuperación-de-contraseña-cu-11).
 - <a name="cors"></a>**CORS:** regla del navegador que solo permite al frontend llamar a la API si el backend autoriza su origen (`CORS_ORIGIN`).
 - <a name="env"></a>**Variables de entorno (`.env`):** configuración privada de cada PC (contraseñas, secretos). Se copia desde `.env.example` y **nunca** se sube a GitHub.
 - <a name="multer"></a>**multer:** librería que recibe archivos (imágenes de productos) en peticiones `multipart/form-data`.
 - <a name="multipart"></a>**multipart/form-data:** formato de petición que permite enviar archivos junto con campos de texto.
 - <a name="on-delete-cascade"></a>**`ON DELETE CASCADE` / `RESTRICT`:** qué hace una llave foránea cuando se borra la fila a la que apunta. `RESTRICT` impide el borrado (por eso no se elimina una categoría con productos); `CASCADE` borra también las filas que dependen de ella (las imágenes de la galería al eliminar su producto).
 - <a name="sqlstate"></a>**SQLSTATE:** código de error estándar de PostgreSQL, por ejemplo 23505 = valor duplicado o 23503 = viola una llave foránea.
-- <a name="pago-simulado"></a>**Pago simulado:** el sistema no cobra de verdad. Valida los datos y decide aprobado o rechazado con una regla fija. Ver la [guía de pruebas locales](GUIA_PRUEBAS_LOCALES.md#2-pago-simulado-cu-08).
+- <a name="pago-simulado"></a>**Pago simulado:** el sistema no cobra de verdad. Valida los datos y decide aprobado o rechazado con una regla fija. Ver la [guía de pruebas locales](pruebas/GUIA_PRUEBAS_LOCALES.md#2-pago-simulado-cu-08).
 - <a name="supertest"></a>**Supertest:** librería para probar la API haciendo peticiones HTTP desde las pruebas automatizadas.
 
 ## Base de datos
@@ -90,6 +90,8 @@ Los términos están agrupados por tema. Cada uno tiene un enlace propio, para q
 - <a name="contenedor"></a>**Contenedor:** un programa en ejecución creado a partir de una imagen, aislado del resto del PC. El de la base se llama `bike-store-db`.
 - <a name="volumen-docker"></a>**Volumen (Docker):** espacio donde Docker guarda los datos de un contenedor para que no se pierdan al apagarlo. `docker compose down -v` lo borra.
 - <a name="docker-compose"></a>**Docker Compose:** herramienta que levanta uno o varios contenedores con la configuración escrita en `docker-compose.yml` (`docker compose up -d`, `docker compose stop`).
+- <a name="wsl"></a>**WSL (Subsistema de Windows para Linux):** función de Windows que ejecuta un Linux real (en el proyecto, Ubuntu) dentro de Windows. En Windows, el proyecto se trabaja dentro de Ubuntu con WSL, con Docker Engine instalado ahí ([guía de ejecución, paso 2.2](GUIA_EJECUCION_LOCAL.md#22-windows-ubuntu-con-wsl)).
+- <a name="sudo"></a>**`sudo`:** comando de Linux para ejecutar una orden con permisos de administrador. Solo lo pueden usar los usuarios del grupo `sudo`.
 - <a name="base-pruebas"></a>**Base de datos de pruebas:** base separada (`bike_store_test`) que usan las pruebas automatizadas del backend. Se vacía y se recrea con `npm run test:db`; por eso su nombre debe terminar en `_test` y nunca es la base de desarrollo. Ver [backend/README](../backend/README.md#pruebas-automatizadas).
 - <a name="rol-postgres"></a>**Rol de PostgreSQL:** usuario de la base de datos. La API se conecta con `bike_store_app`, no con el superusuario `postgres`.
 - <a name="sql-parametrizado"></a>**SQL parametrizado:** consultas con marcadores `$1, $2…` en lugar de pegar texto del usuario. Evita la inyección SQL.

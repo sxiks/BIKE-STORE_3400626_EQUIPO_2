@@ -79,9 +79,12 @@ function enLista(valor, lista, campo) {
 }
 
 // Fecha 'YYYY-MM-DD' válida (opcional).
+// Fecha AAAA-MM-DD que exista en el calendario. Date.parse acepta días hasta el 31 en cualquier mes
+// (2026-02-30), así que se compara la fecha de vuelta: si no coincide, el día no existe.
 function fechaOpcional(valor, campo) {
   if (valor === undefined || valor === '') return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor) || Number.isNaN(Date.parse(`${valor}T00:00:00Z`))) {
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(valor) ? new Date(`${valor}T00:00:00Z`) : null;
+  if (!fecha || Number.isNaN(fecha.getTime()) || fecha.toISOString().slice(0, 10) !== valor) {
     throw new AppError(`El campo ${campo} debe tener formato AAAA-MM-DD`, 400);
   }
   return valor;

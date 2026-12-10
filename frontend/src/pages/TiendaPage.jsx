@@ -117,7 +117,13 @@ function TiendaContenido() {
           </div>
         ) : (
           <div className={cargando ? 'catalogo--actualizando' : undefined} aria-busy={cargando}>
-            <Catalogo productos={productos} busqueda={busqueda} titulo={nombreCategoria ?? 'Bicicletas y accesorios'} />
+            <Catalogo
+              productos={productos}
+              busqueda={busqueda}
+              titulo={nombreCategoria ?? 'Bicicletas y accesorios'}
+              filtrada={Boolean(categoria)}
+              onVerTodos={() => cambiarFiltro('categoria', '')}
+            />
           </div>
         )}
       </main>

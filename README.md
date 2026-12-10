@@ -9,7 +9,7 @@ Monorepo con dos aplicaciones independientes y su base de datos:
 | `backend/` | API REST en capas | Node.js 22.13+ (recomendado 26 LTS), Express 5, PostgreSQL (`pg`), JWT, bcrypt, multer | Dev Backend |
 | `frontend/` | SPA (capa de presentación) | React 19, Vite 7, React Router 7, Vitest | Dev Frontend |
 | `database/` | Migraciones SQL numeradas y arranque de la base en Docker | PostgreSQL 17 en Docker (`docker-compose.yml`); 15+ sin Docker | Dev Backend |
-| `docs/` | Diseño técnico, guías, prompts, glosario y requerimientos (CU-01…CU-22) | Markdown / PDF | Ambos (vía PR) |
+| `docs/` | Diseño técnico, guías (ejecución y pruebas de caja blanca y caja negra), prompts, glosario y requerimientos (CU-01…CU-22, RF-01…RF-31, RNF-01…RNF-12) y matriz de trazabilidad | Markdown / PDF / Word | Ambos (vía PR) |
 
 ## Arquitectura
 
@@ -31,7 +31,7 @@ El detalle de cada sprint, las decisiones tomadas y lo que falta está en el [RO
 
 ## Ejecutar el proyecto en tu PC
 
-Sigue la [GUIA_EJECUCION_LOCAL](docs/GUIA_EJECUCION_LOCAL.md): verificar e instalar requisitos (Linux y Windows), levantar la base de datos con Docker, levantar la API y la interfaz web, y comprobar que todo funciona.
+Sigue la [GUIA_EJECUCION_LOCAL](docs/GUIA_EJECUCION_LOCAL.md): verificar e instalar requisitos (Linux, y Windows dentro de Ubuntu con WSL), levantar la base de datos con Docker, levantar la API y la interfaz web, y comprobar que todo funciona.
 
 Inicio rápido, si ya tienes Node.js, Git y Docker (desde la raíz del repositorio, cada servicio en su terminal):
 

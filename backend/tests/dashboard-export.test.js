@@ -1,11 +1,15 @@
 // B4.1 · Pruebas de la exportación del informe (CU-18, decisión D11).
 // El Excel se vuelve a leer con exceljs y sus cifras se comparan con /dashboard/metricas y /alertas.
 // Contrato: docs/diseno-tecnico/API_CONTRATOS.md, "GET /dashboard/exportar".
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 
 const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ExcelJS = require('exceljs');
 const app = require('../src/app.js');
 const env = require('../src/config/env.js');
@@ -151,6 +155,23 @@ describe('GET /api/dashboard/exportar?formato=xlsx', () => {
   });
 });
 
+// Decisión V (riesgo aceptado): los avisos de npm audit de exceljs están en unzipper (solo lo ejecuta su
+// lector en streaming, WorkbookReader) y en archiver/glob (solo su escritor en streaming, WorkbookWriter).
+// Los dos se cargan al importar exceljs, pero el informe usa xlsx.writeBuffer, que comprime con JSZip, y el
+// backend nunca lee archivos Excel. Si esta prueba falla, alguien empezó a usar esas partes de exceljs y hay
+// que revisar la decisión V antes de seguir.
+describe('Partes de exceljs con avisos de seguridad (decisión V)', () => {
+  it('el código del backend no usa el lector ni el escritor en streaming, ni lee archivos Excel', () => {
+    const raiz = path.join(__dirname, '..', 'src');
+    const archivos = fs.readdirSync(raiz, { recursive: true }).filter((f) => f.endsWith('.js'));
+    const prohibido = /WorkbookReader|WorkbookWriter|\.stream\.xlsx|xlsx\.(load|read|readFile)\(/;
+
+    const usos = archivos.filter((f) => prohibido.test(fs.readFileSync(path.join(raiz, f), 'utf8')));
+    expect(archivos.length).toBeGreaterThan(20);
+    expect(usos).toEqual([]);
+  });
+});
+
 describe('GET /api/dashboard/exportar?formato=pdf', () => {
   it('descarga un PDF completo con su nombre de archivo', async () => {
     await comprar(cliente, [[ids['Luces LED recargables'], 1]]);
@@ -171,6 +192,7 @@ describe('Errores de /api/dashboard/exportar', () => {
     ['sin formato', ''],
     ['con un formato no soportado', 'formato=csv'],
     ['con una fecha inválida', 'formato=pdf&desde=2026-13-01'],
+    ['con un día que no existe', 'formato=xlsx&hasta=2026-04-31'],
     ['con "desde" posterior a "hasta"', 'formato=xlsx&desde=2026-03-02&hasta=2026-03-01'],
     ['con una categoría que no es un id', 'formato=xlsx&categoria=abc'],
     ['con una categoría que no existe', 'formato=xlsx&categoria=999999']
