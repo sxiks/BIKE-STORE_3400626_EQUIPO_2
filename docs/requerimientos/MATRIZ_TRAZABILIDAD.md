@@ -31,7 +31,7 @@ Rutas de pruebas: backend en `backend/tests/`, frontend en `frontend/src/test/`.
 | RF-13 | Registro con nombre, correo y contraseña | CU-09 | `RegisterPage` · `POST /auth/register` | `auth.test.js`, `recuperacion.test.jsx` | Cumplido |
 | RF-14 | Validar el correo al registrarse | CU-09 | Formato (frontend y `validators.js`) y correo único sin distinguir mayúsculas | `auth.test.js`, `validaciones.test.js` | Cumplido |
 | RF-15 | Iniciar sesión con correo y contraseña | CU-10 | `LoginPage` · `POST /auth/login` (JWT) | `auth.test.js`, `sesion.test.jsx` | Cumplido |
-| RF-16 | Recuperar la contraseña | CU-11 | `RecuperarPage`, `RestablecerPage` · `POST /auth/recuperar` y `/auth/restablecer` (D7, D8, decisión O) | `auth.test.js`, `recuperacion.test.jsx` | **Parcial**: en desarrollo funciona completo; en producción el token solo queda en la consola del servidor hasta que exista el envío por correo (Sprint 5) |
+| RF-16 | Recuperar la contraseña | CU-11 | `RecuperarPage`, `RestablecerPage` · `POST /auth/recuperar` y `/auth/restablecer`; token en `usuarios` (D7, D8, decisiones O y T) | `auth.test.js`, `recuperacion.test.jsx` | **Parcial**: en desarrollo funciona completo; en producción el token solo queda en la consola del servidor hasta que exista el envío por correo (Sprint 5) |
 | RF-17 | El admin registra productos | CU-12 | `ProductoFormPage` · `POST /productos` | `productos.test.js`, `productos-admin.test.jsx` | Cumplido |
 | RF-18 | El admin actualiza productos | CU-13 | `ProductoFormPage` · `PUT /productos/:id` | `productos.test.js`, `productos-admin.test.jsx` | Cumplido |
 | RF-19 | El admin inactiva productos | CU-14 | `ProductosPage` · `PATCH /productos/:id/estado` | `productos.test.js`, `seguridad.test.js` | Cumplido |

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 
 const require = createRequire(import.meta.url);
+const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const app = require('../src/app.js');
 const env = require('../src/config/env.js');
@@ -22,6 +23,18 @@ const login = (email = CLIENTE.email, password = PASSWORD) =>
 const recuperar = (email = CLIENTE.email) => request(app).post('/api/auth/recuperar').send({ email });
 const restablecer = (token, password = NUEVA_PASSWORD) =>
   request(app).post('/api/auth/restablecer').send({ token, password });
+
+// Token de recuperación guardado en usuarios (migración 008, decisión T).
+async function tokenGuardado(email = CLIENTE.email) {
+  const { rows } = await pool.query(
+    `SELECT token_recuperacion_hash AS hash, token_recuperacion_expira_en AS expira_en
+       FROM usuarios WHERE lower(email) = lower($1)`,
+    [email]
+  );
+  return rows[0];
+}
+const usuariosConToken = async () =>
+  (await pool.query('SELECT count(*)::int AS total FROM usuarios WHERE token_recuperacion_hash IS NOT NULL')).rows[0].total;
 
 beforeEach(async () => {
   await limpiarUsuarios();
@@ -191,10 +204,15 @@ describe('POST /api/auth/recuperar · CU-11 (D8)', () => {
     expect(res.body.message).toBe(MENSAJE);
     expect(res.body.data.token_desarrollo).toMatch(/^[a-f0-9]{64}$/);
 
-    // En la base solo se guarda el hash SHA-256, nunca el token.
-    const { rows } = await pool.query('SELECT token_hash FROM tokens_recuperacion');
-    expect(rows).toHaveLength(1);
-    expect(rows[0].token_hash).not.toBe(res.body.data.token_desarrollo);
+    // En la base solo se guarda el hash SHA-256, nunca el token, con su vencimiento (30 minutos).
+    const token = res.body.data.token_desarrollo;
+    const guardado = await tokenGuardado();
+    expect(await usuariosConToken()).toBe(1);
+    expect(guardado.hash).not.toBe(token);
+    expect(guardado.hash).toBe(crypto.createHash('sha256').update(token).digest('hex'));
+    const minutos = (guardado.expira_en.getTime() - Date.now()) / 60000;
+    expect(minutos).toBeGreaterThan(env.resetToken.minutos - 1);
+    expect(minutos).toBeLessThanOrEqual(env.resetToken.minutos);
   });
 
   it('con un correo NO registrado responde igual, sin token y sin crear registros', async () => {
@@ -203,8 +221,7 @@ describe('POST /api/auth/recuperar · CU-11 (D8)', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true, message: MENSAJE });
 
-    const { rows } = await pool.query('SELECT count(*)::int AS total FROM tokens_recuperacion');
-    expect(rows[0].total).toBe(0);
+    expect(await usuariosConToken()).toBe(0);
   });
 
   it('con una cuenta desactivada responde igual y no genera token', async () => {
@@ -213,6 +230,7 @@ describe('POST /api/auth/recuperar · CU-11 (D8)', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true, message: MENSAJE });
+    expect(await usuariosConToken()).toBe(0);
   });
 
   it('no devuelve el token si RESET_TOKEN_EN_RESPUESTA está apagado', async () => {
@@ -259,16 +277,35 @@ describe('POST /api/auth/restablecer · CU-11 (D7, D8)', () => {
     expect((await login(CLIENTE.email, PASSWORD)).status).toBe(401);
   });
 
-  it('el token es de un solo uso', async () => {
+  it('el token es de un solo uso: al restablecer se borra de la base', async () => {
     await restablecer(token);
-    const res = await restablecer(token, 'OtraClave77');
+    expect(await tokenGuardado()).toEqual({ hash: null, expira_en: null });
 
+    const res = await restablecer(token, 'OtraClave77');
     expect(res.status).toBe(400);
     expect(res.body.code).toBe('TOKEN_INVALIDO');
   });
 
-  it('pedir un token nuevo invalida el anterior', async () => {
+  it('dos usos simultáneos del mismo token: solo uno cambia la contraseña', async () => {
+    const [a, b] = await Promise.all([restablecer(token, 'Primera123'), restablecer(token, 'Segunda123')]);
+
+    expect([a.status, b.status].sort()).toEqual([200, 400]);
+    const ganadora = a.status === 200 ? 'Primera123' : 'Segunda123';
+    expect((await login(CLIENTE.email, ganadora)).status).toBe(200);
+  });
+
+  it('el hash del token no sale en el login ni en /auth/me', async () => {
+    const sesion = (await login()).body.data;
+    const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${sesion.token}`);
+
+    expect(Object.keys(sesion.user).join()).not.toMatch(/token_recuperacion/);
+    expect(Object.keys(me.body.data).join()).not.toMatch(/token_recuperacion/);
+  });
+
+  it('pedir un token nuevo invalida el anterior: queda uno solo por usuario', async () => {
     const nuevo = (await recuperar()).body.data.token_desarrollo;
+    expect(await usuariosConToken()).toBe(1);
+    expect((await tokenGuardado()).hash).toBe(crypto.createHash('sha256').update(nuevo).digest('hex'));
 
     const conAnterior = await restablecer(token);
     expect(conAnterior.status).toBe(400);

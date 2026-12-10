@@ -112,7 +112,7 @@ grep -rn "middlewares" backend/src/services
 
 | Módulo | Rutas | Servicio | Repositorios | CU |
 |--------|-------|----------|--------------|----|
-| Autenticación | `/api/auth` | `auth.services` | `usuarios`, `tokensRecuperacion` | 09, 10, 11, 22 |
+| Autenticación | `/api/auth` | `auth.services` | `usuarios` (incluye el token de recuperación, decisión T) | 09, 10, 11, 22 |
 | Usuarios (admin) | `/api/usuarios` | `usuarios.services` | `usuarios` | 19, 20, 21 |
 | Catálogo y productos | `/api/categorias`, `/api/productos` | `productos.services`, `categorias.services` | `categorias`, `productos`, `producto_imagenes` (galería, decisión M) | 01, 02, 12–15 |
 | Carrito | `/api/carrito` | `carrito.services` | `pedidos` (el carrito es un pedido en estado `carrito`, D12), `productos` | 03–07 |

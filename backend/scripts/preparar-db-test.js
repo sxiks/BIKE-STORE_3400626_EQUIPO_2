@@ -1,5 +1,5 @@
 // npm run test:db
-// Deja la base de PRUEBAS como recién creada: borra todo y aplica las migraciones 002 a 007.
+// Deja la base de PRUEBAS como recién creada: borra todo y aplica las migraciones 002 a 008.
 // Usa el rol de la aplicación (dueño de la base), sin sudo ni superusuario.
 // Solo acepta bases cuyo nombre termine en _test (ver tests/helpers/cargarEnvTest.js).
 const fs = require('fs');
@@ -15,7 +15,8 @@ const MIGRACIONES = [
   '004_estado_pedido_carrito.sql',
   '005_carrito_como_pedido.sql',
   '006_producto_imagenes.sql',
-  '007_password_cambiada_en.sql'
+  '007_password_cambiada_en.sql',
+  '008_token_recuperacion_en_usuarios.sql'
 ];
 const CARPETA_MIGRACIONES = path.resolve(__dirname, '..', '..', 'database', 'migrations');
 
