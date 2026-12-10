@@ -25,11 +25,12 @@ for archivo in \
   004_estado_pedido_carrito.sql \
   005_carrito_como_pedido.sql \
   006_producto_imagenes.sql \
-  007_password_cambiada_en.sql
+  007_password_cambiada_en.sql \
+  008_token_recuperacion_en_usuarios.sql
 do
   echo "[bike-store] Aplicando ${archivo}..."
   psql -v ON_ERROR_STOP=1 \
     --username "$APP_DB_USER" --dbname bike_store --file "/migraciones/${archivo}"
 done
 
-echo "[bike-store] Listo: base bike_store con las migraciones 002 a 007."
+echo "[bike-store] Listo: base bike_store con las migraciones 002 a 008."
