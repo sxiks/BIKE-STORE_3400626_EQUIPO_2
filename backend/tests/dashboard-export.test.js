@@ -1,11 +1,15 @@
 // B4.1 · Pruebas de la exportación del informe (CU-18, decisión D11).
 // El Excel se vuelve a leer con exceljs y sus cifras se comparan con /dashboard/metricas y /alertas.
 // Contrato: docs/diseno-tecnico/API_CONTRATOS.md, "GET /dashboard/exportar".
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 
 const require = createRequire(import.meta.url);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ExcelJS = require('exceljs');
 const app = require('../src/app.js');
 const env = require('../src/config/env.js');
@@ -148,6 +152,23 @@ describe('GET /api/dashboard/exportar?formato=xlsx', () => {
     expect(valorDe(libro.getWorksheet('Resumen'), 'Ventas totales')).toBe(0);
     expect(tablaDe(libro.getWorksheet('Resumen'), 'Más vendidos')).toEqual([['Sin ventas en el periodo']]);
     expect(tablaDe(libro.getWorksheet('Inventario'), 'Agotados')).toEqual([['Ningún producto agotado']]);
+  });
+});
+
+// Decisión V (riesgo aceptado): los avisos de npm audit de exceljs están en unzipper (solo lo ejecuta su
+// lector en streaming, WorkbookReader) y en archiver/glob (solo su escritor en streaming, WorkbookWriter).
+// Los dos se cargan al importar exceljs, pero el informe usa xlsx.writeBuffer, que comprime con JSZip, y el
+// backend nunca lee archivos Excel. Si esta prueba falla, alguien empezó a usar esas partes de exceljs y hay
+// que revisar la decisión V antes de seguir.
+describe('Partes de exceljs con avisos de seguridad (decisión V)', () => {
+  it('el código del backend no usa el lector ni el escritor en streaming, ni lee archivos Excel', () => {
+    const raiz = path.join(__dirname, '..', 'src');
+    const archivos = fs.readdirSync(raiz, { recursive: true }).filter((f) => f.endsWith('.js'));
+    const prohibido = /WorkbookReader|WorkbookWriter|\.stream\.xlsx|xlsx\.(load|read|readFile)\(/;
+
+    const usos = archivos.filter((f) => prohibido.test(fs.readFileSync(path.join(raiz, f), 'utf8')));
+    expect(archivos.length).toBeGreaterThan(20);
+    expect(usos).toEqual([]);
   });
 });
 
