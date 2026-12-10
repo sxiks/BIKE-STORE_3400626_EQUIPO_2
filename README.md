@@ -31,7 +31,7 @@ El detalle de cada sprint, las decisiones tomadas y lo que falta está en el [RO
 
 ## Ejecutar el proyecto en tu PC
 
-Sigue la [GUIA_EJECUCION_LOCAL](docs/GUIA_EJECUCION_LOCAL.md): verificar e instalar requisitos (Linux y Windows), levantar la base de datos con Docker, levantar la API y la interfaz web, y comprobar que todo funciona.
+Sigue la [GUIA_EJECUCION_LOCAL](docs/GUIA_EJECUCION_LOCAL.md): verificar e instalar requisitos (Linux, y Windows dentro de Ubuntu con WSL), levantar la base de datos con Docker, levantar la API y la interfaz web, y comprobar que todo funciona.
 
 Inicio rápido, si ya tienes Node.js, Git y Docker (desde la raíz del repositorio, cada servicio en su terminal):
 

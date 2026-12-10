@@ -84,6 +84,7 @@ Es el único sprint sin definir. Se planifica cuando termine el Sprint 4. Los te
 | P | **Al pedir más unidades que el stock, la cantidad se corrige al máximo y se avisa** (auditoría H2-07). Manda el [checklist del instructor](pruebas/CHECKLIST_CARRITO_INSTRUCTOR.md) (casos 5 a 7), posterior y más específico que CU-05 2.2, que decía conservar la cantidad anterior | `CantidadInput.jsx`, `CarritoContext` (`limitar`), `STOCK_MAXIMO` en `carrito.services` |
 | Q | **El informe se genera aunque no haya ventas en el periodo** (auditoría H2-08, CU-18 4.1). El inventario siempre tiene datos, así que el archivo se entrega y dice dentro que no hubo ventas. Si el informe no se puede generar (sin conexión o error del servidor), se invita a reintentar o a descargarlo en el otro formato (CU-18 4.2) | `utils/informe/`, `DashboardPage.jsx` |
 | S | **Navegadores de prueba** (RNF-09): Google Chrome, Microsoft Edge y Mozilla Firefox, en su versión estable vigente, en computador. La lista de comprobación está en [GUIA_PRUEBAS_LOCALES](pruebas/GUIA_PRUEBAS_LOCALES.md#5-navegadores-de-prueba-rnf-09) | Pruebas manuales antes de cada release |
+| U | **En Windows, el proyecto se trabaja dentro de Ubuntu con WSL**, con Docker Engine instalado en Ubuntu (no Docker Desktop). Se probó así en un PC real: todos los comandos quedan iguales a los de Linux y no depende de abrir Docker Desktop. Docker Desktop queda como alternativa | [GUIA_EJECUCION_LOCAL, paso 2.2](GUIA_EJECUCION_LOCAL.md#22-windows-ubuntu-con-wsl) |
 
 ### Pendientes
 
