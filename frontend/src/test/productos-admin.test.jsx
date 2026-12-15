@@ -100,6 +100,7 @@ describe("Listado (CU-15)", () => {
     expect(listarProductosAdmin).toHaveBeenCalledWith({ q: "", categoria: "", estado: "" });
     expect(filas()).toHaveLength(PRODUCTOS.length);
     expect(screen.getByText(`${PRODUCTOS.length} productos`)).toBeInTheDocument();
+    expect(screen.getByText(`PROD-${String(unActivo().id_producto).padStart(5, "0")}`)).toBeInTheDocument();
 
     const inactivo = unInactivo();
     expect(within(fila(inactivo.nombre)).getByText("Inactivo")).toBeInTheDocument();

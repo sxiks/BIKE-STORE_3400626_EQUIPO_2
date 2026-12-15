@@ -55,6 +55,7 @@
 .productos-tabla__miniatura img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .productos-tabla__miniatura img[data-reemplazo] { object-fit: contain; padding: 6px; }
 
+.productos-tabla__codigo { white-space: nowrap; font-size: var(--texto-xs); font-weight: 700; color: var(--color-texto-suave); font-variant-numeric: tabular-nums; }
 .productos-tabla__numero { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .productos-tabla__agotado { margin-left: var(--espacio-2); }
 
