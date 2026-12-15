@@ -15,6 +15,7 @@ export default function ProductosTabla({ productos, idOcupado = null, onCambiarE
       <caption className="solo-lector">Listado de productos</caption>
       <thead>
         <tr>
+          <th scope="col">Código</th>
           <th scope="col">Producto</th>
           <th scope="col">Categoría</th>
           <th scope="col">Precio</th>
@@ -30,6 +31,9 @@ export default function ProductosTabla({ productos, idOcupado = null, onCambiarE
 
           return (
             <tr key={producto.id_producto} className={activo ? undefined : 'productos-tabla__fila--inactiva'}>
+              <td data-etiqueta="Código" className="productos-tabla__codigo">
+                PROD-{String(producto.id_producto).padStart(5, '0')}
+              </td>
               <td data-etiqueta="Producto">
                 <span className="productos-tabla__producto">
                   <span className="productos-tabla__miniatura">
