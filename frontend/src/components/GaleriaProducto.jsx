@@ -17,7 +17,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { ChevronLeft, ChevronRight, GripVertical, ImagePlus, Star, Trash2 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
-import { agregarImagen, elegirPortada, quitarImagen, reordenarImagenes } from '../services/productos.service';
+import { agregarImagen, elegirPortada, quitarImagen, quitarPortada, reordenarImagenes } from '../services/productos.service';
 import { IMAGEN_TIPOS, errorImagen } from '../utils/validaciones';
 import ImagenProducto from './ImagenProducto';
 import DialogoConfirmacion from './DialogoConfirmacion';
@@ -53,7 +53,7 @@ export default function GaleriaProducto({ producto, onCambio }) {
   const [porQuitar, setPorQuitar] = useState(null);
   const [errorArchivo, setErrorArchivo] = useState('');
   const imagenes = producto.imagenes ?? [];
-  const total = imagenes.length + 1; // + la portada
+  const total = imagenes.length + (producto.imagen ? 1 : 0); // cuenta la portada solo si existe
   const lleno = total >= MAX_IMAGENES;
   const idProducto = producto.id_producto;
 
@@ -111,6 +111,15 @@ export default function GaleriaProducto({ producto, onCambio }) {
   }
 
   async function confirmarQuitar() {
+    if (porQuitar.tipo === 'portada') {
+      const mensaje = imagenes.length > 0
+        ? 'Se eliminó la portada y se asignó la siguiente imagen.'
+        : 'Se eliminó la portada. El producto quedó sin imagen.';
+      await ejecutar(() => quitarPortada(idProducto), mensaje);
+      setPorQuitar(null);
+      return;
+    }
+
     await ejecutar(() => quitarImagen(idProducto, porQuitar.id_imagen), 'Se quitó la imagen de la galería.');
     setPorQuitar(null);
   }
@@ -135,10 +144,22 @@ export default function GaleriaProducto({ producto, onCambio }) {
           <div className="galeria__marco">
             <ImagenProducto producto={producto} />
           </div>
-          <figcaption>
+          <figcaption className="galeria__portada-pie">
             <span className="etiqueta etiqueta--acento">
               <Star size={12} aria-hidden="true" /> Portada
             </span>
+            {producto.imagen && (
+              <button
+                type="button"
+                className="icono-btn icono-btn--peligro galeria__eliminar"
+                aria-label="Eliminar imagen de portada"
+                title="Eliminar portada"
+                disabled={ocupado}
+                onClick={() => setPorQuitar({ tipo: 'portada', numero: 'de portada' })}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+            )}
           </figcaption>
         </figure>
 
@@ -198,9 +219,13 @@ export default function GaleriaProducto({ producto, onCambio }) {
 
       {porQuitar && (
         <DialogoConfirmacion
-          titulo="Quitar imagen"
-          mensaje={`¿Quitar la imagen ${porQuitar.numero} de la galería? El archivo se borra y no se puede recuperar.`}
-          textoConfirmar="Sí, quitar"
+          titulo="Eliminar imagen"
+          mensaje={porQuitar.tipo === 'portada'
+            ? imagenes.length > 0
+              ? '¿Eliminar la imagen de portada? La primera imagen adicional pasará a ser la nueva portada. Esta acción no se puede deshacer.'
+              : '¿Eliminar la imagen de portada? El producto quedará sin imagen. Esta acción no se puede deshacer.'
+            : `¿Eliminar la imagen ${porQuitar.numero} de la galería? El archivo se borra y no se puede recuperar.`}
+          textoConfirmar="Sí, eliminar"
           peligro
           ocupado={ocupado}
           onConfirmar={confirmarQuitar}
@@ -274,9 +299,9 @@ function ImagenOrdenable({ img, indice, total, nombre, ocupado, onPortada, onQui
         </button>
         <button
           type="button"
-          className="icono-btn icono-btn--peligro"
-          aria-label={`Quitar imagen ${numero}`}
-          title="Quitar"
+          className="icono-btn icono-btn--peligro galeria__eliminar"
+          aria-label={`Eliminar imagen ${numero}`}
+          title="Eliminar imagen"
           disabled={ocupado}
           onClick={onQuitar}
         >

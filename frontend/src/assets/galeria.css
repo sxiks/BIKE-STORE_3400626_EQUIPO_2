@@ -23,10 +23,12 @@
   border-radius: var(--radio-lg);
   background: var(--color-superficie-2);
 }
-.galeria__marco img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.galeria__marco img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--espacio-3); }
 .galeria__marco img[data-reemplazo] { object-fit: contain; padding: var(--espacio-4); }
 .galeria__item--portada .galeria__marco { border-color: var(--color-acento); }
 .galeria__item--portada figcaption .etiqueta { display: inline-flex; align-items: center; gap: 4px; }
+.galeria__portada-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-2); }
+.galeria__portada-pie .galeria__eliminar { flex: 0 0 auto; }
 
 .galeria__asa {
   position: absolute;
@@ -40,6 +42,8 @@
 
 .galeria__acciones { display: flex; flex-wrap: wrap; gap: 2px; }
 .galeria__acciones .icono-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.galeria__acciones .galeria__eliminar { color: var(--color-error); border-color: var(--color-error); }
+.galeria__acciones .galeria__eliminar:hover:not(:disabled) { background: var(--color-error); color: var(--color-sobre-error); }
 
 .galeria__agregar { justify-items: stretch; }
 .galeria__agregar-boton {

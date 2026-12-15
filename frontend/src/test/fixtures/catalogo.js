@@ -191,6 +191,19 @@ function galeriaSimulada() {
       galerias[Number(id)] = galerias[Number(id)].filter((i) => i.id_imagen !== Number(idImagen));
       return responder(id);
     }),
+    quitarPortada: vi.fn((id) => {
+      const numeroId = Number(id);
+      const lista = galerias[numeroId] ?? [];
+
+      if (lista.length > 0) {
+        const siguiente = lista.shift();
+        portadas[numeroId] = siguiente.imagen;
+      } else {
+        portadas[numeroId] = "";
+      }
+
+      return responder(id);
+    }),
     elegirPortada: vi.fn((id, idImagen) => {
       const img = imagenDe(id, idImagen);
       if (!img) return Promise.reject(errorApi("Imagen no encontrada", 404));

@@ -88,6 +88,11 @@ export function quitarImagen(id, idImagen) {
   return api(`/productos/${id}/imagenes/${idImagen}`, { method: 'DELETE' });
 }
 
+// DELETE /productos/:id/portada · elimina la portada y promueve la primera imagen disponible.
+export function quitarPortada(id) {
+  return api(`/productos/${id}/portada`, { method: 'DELETE' });
+}
+
 // PATCH /productos/:id/imagenes/:idImagen/portada (intercambia con la portada actual)
 export function elegirPortada(id, idImagen) {
   return api(`/productos/${id}/imagenes/${idImagen}/portada`, { method: 'PATCH' });

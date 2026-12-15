@@ -12,7 +12,7 @@ import { MAX_IMAGENES, conGaleria, galeriaDe, servicioSimulado } from "./fixture
 vi.mock("../services/productos.service", async () => (await import("./fixtures/catalogo")).servicioSimulado());
 
 const ADMIN = { id_usuario: 1, nombre: "Admin Tienda", email: "admin@prueba.local", rol: "admin", estado: "activo" };
-const FUNCIONES = ["obtenerProductoAdmin", "agregarImagen", "quitarImagen", "elegirPortada", "reordenarImagenes"];
+const FUNCIONES = ["obtenerProductoAdmin", "agregarImagen", "quitarImagen", "quitarPortada", "elegirPortada", "reordenarImagenes"];
 const producto = conGaleria();
 const inicial = galeriaDe(producto.id_producto);
 let fetchMock;
@@ -98,12 +98,41 @@ describe("Galería en la edición", () => {
     expect(galeria.getByText(`${MAX_IMAGENES} de ${MAX_IMAGENES}`)).toBeInTheDocument();
   });
 
+  it("eliminar la portada pide confirmación y promueve la primera imagen adicional", async () => {
+    const galeria = await abrir();
+    const [primera, segunda] = inicial;
+    const portadaAnterior = galeria.getByText("Portada").closest("figure").querySelector("img").getAttribute("src");
+
+    fireEvent.click(galeria.getByRole("button", { name: "Eliminar imagen de portada" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(/la primera imagen adicional pasará a ser la nueva portada/i);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sí, eliminar" }));
+
+    await waitFor(() => expect(galeria.getByText("Portada").closest("figure").querySelector("img").getAttribute("src")).toContain(primera.imagen));
+    expect(servicio.quitarPortada).toHaveBeenCalledWith(producto.id_producto);
+    expect(idsEnPantalla()).toEqual([segunda.id_imagen]);
+    expect(galeria.getByText("Portada").closest("figure").querySelector("img").getAttribute("src")).not.toBe(portadaAnterior);
+  });
+
+  it("al eliminar la única portada deja el producto sin imagen y oculta el botón", async () => {
+    const productoSinGaleria = { ...producto, imagenes: [] };
+    servicio.obtenerProductoAdmin.mockResolvedValue({ ok: true, data: productoSinGaleria });
+    servicio.quitarPortada.mockImplementationOnce(() => Promise.resolve({ ok: true, data: { ...productoSinGaleria, imagen: "", imagenes: [] } }));
+    const galeria = await abrir();
+
+    fireEvent.click(galeria.getByRole("button", { name: "Eliminar imagen de portada" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sí, eliminar" }));
+
+    await waitFor(() => expect(galeria.queryByRole("button", { name: "Eliminar imagen de portada" })).not.toBeInTheDocument());
+    expect(servicio.quitarPortada).toHaveBeenCalledWith(producto.id_producto);
+    expect(galeria.getByText("Portada")).toBeInTheDocument();
+  });
+
   it("quitar pide confirmación y saca la imagen", async () => {
     const galeria = await abrir();
     const [primera] = inicial;
 
-    fireEvent.click(galeria.getByRole("button", { name: "Quitar imagen 1" }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sí, quitar" }));
+    fireEvent.click(galeria.getByRole("button", { name: "Eliminar imagen 1" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sí, eliminar" }));
 
     await waitFor(() => expect(idsEnPantalla()).not.toContain(primera.id_imagen));
     expect(servicio.quitarImagen).toHaveBeenCalledWith(producto.id_producto, primera.id_imagen);
